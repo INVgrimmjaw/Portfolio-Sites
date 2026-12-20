@@ -1,0 +1,20 @@
+{
+  "live": "car",
+  "firebaseProjectId": "your-firebase-project-id",
+  "portfolios": {
+    "car": {
+      "title": "Sports-car garage",
+      "folder": "car-themed-portfolio",
+      "content": "public/js/data",
+      "install": "",
+      "build": ""
+    },
+    "space": {
+      "title": "Space flight",
+      "folder": "space-themed-portfolio",
+      "content": "src/data",
+      "install": "npm ci",
+      "build": "npm run build"
+    }
+  }
+}

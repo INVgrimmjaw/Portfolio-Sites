@@ -1,0 +1,12 @@
+# Text files are stored with LF line endings, whatever the editor's platform.
+* text=auto eol=lf
+
+*.glb binary
+*.gltf binary
+*.bin binary
+*.ktx2 binary
+*.wasm binary
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.webp binary

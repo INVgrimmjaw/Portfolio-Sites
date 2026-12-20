@@ -1,0 +1,125 @@
+# Checks both portfolios and deploys the live one to Firebase Hosting (free Spark plan).
+# Which portfolio is live is the "live" value in portfolio.config.json.
+#
+#   Push to main            check, then deploy the live portfolio to the live site
+#   Pull request            check, then deploy to a preview address for 7 days, linked in a comment
+#   Run workflow (by hand)  pick a portfolio to switch to, or keep the current one; a switch is
+#                           saved to portfolio.config.json, then deployed
+#
+# One-time setup is in README.md, under "Deploying". Until the Firebase project id and the
+# FIREBASE_SERVICE_ACCOUNT secret are both in place, the check runs and the deploy is skipped
+# with a note.
+
+name: Deploy portfolio
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  pull_request:
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+    inputs:
+      portfolio:
+        description: Which portfolio should be live? A new choice is saved to portfolio.config.json.
+        type: choice
+        # Keep this list in step with portfolio.config.json; npm run check compares them.
+        options: [keep the current one, car, space]
+        default: keep the current one
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check both portfolios
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - name: Check the content and the config
+        run: node scripts/check.mjs
+      - name: Build every portfolio
+        run: node scripts/build.mjs --all
+
+  deploy:
+    name: Deploy the live portfolio
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # One live deploy at a time. A newer push to a pull request replaces its older preview run.
+    concurrency:
+      group: deploy-${{ github.event.pull_request.number || 'live' }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    permissions:
+      contents: write # saves a switch made from the Run workflow menu
+      pull-requests: write # comments the preview address on a pull request
+      checks: write
+    env:
+      HAS_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+
+      - name: Switch the live portfolio
+        if: github.event_name == 'workflow_dispatch' && inputs.portfolio != 'keep the current one'
+        env:
+          PORTFOLIO: ${{ inputs.portfolio }}
+        run: |
+          node scripts/switch.mjs "$PORTFOLIO"
+          if ! git diff --quiet -- portfolio.config.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Make the $PORTFOLIO portfolio live" -- portfolio.config.json
+            git push
+          fi
+
+      - name: Build the live portfolio
+        id: site
+        run: node scripts/build.mjs
+
+      - name: Explain a skipped deploy
+        if: env.HAS_SERVICE_ACCOUNT != 'true' || steps.site.outputs.project == ''
+        env:
+          PROJECT: ${{ steps.site.outputs.project }}
+        run: |
+          msg="Deploy skipped. Still needed:"
+          if [ -z "$PROJECT" ]; then
+            msg="$msg the Firebase project id in portfolio.config.json;"
+          fi
+          if [ "$HAS_SERVICE_ACCOUNT" != 'true' ]; then
+            msg="$msg the FIREBASE_SERVICE_ACCOUNT repository secret;"
+          fi
+          msg="${msg%;}. See Deploying in README.md."
+          echo "::notice::$msg"
+          echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy to Firebase Hosting
+        id: deploy
+        if: env.HAS_SERVICE_ACCOUNT == 'true' && steps.site.outputs.project != ''
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ steps.site.outputs.project }}
+          entryPoint: ${{ steps.site.outputs.folder }}
+          # Live only from main. Pull requests and other branches get a preview address.
+          channelId: ${{ github.ref == 'refs/heads/main' && 'live' || '' }}
+          expires: 7d
+
+      - name: Summary
+        if: steps.deploy.outcome == 'success'
+        env:
+          TITLE: ${{ steps.site.outputs.title }}
+          FOLDER: ${{ steps.site.outputs.folder }}
+          URL: ${{ steps.deploy.outputs.details_url }}
+        run: echo "Deployed **$TITLE** ($FOLDER) to $URL" >> "$GITHUB_STEP_SUMMARY"

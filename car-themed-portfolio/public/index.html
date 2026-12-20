@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ashwini Anand · Software engineer</title>
+  <meta name="description" content="Ashwini Anand, software engineer from IIT Roorkee: low-latency C++ engines, trading research tools, full-stack TypeScript platforms, AI agents, simulations and games.">
+  <meta name="theme-color" content="#07080a">
+  <meta property="og:title" content="Ashwini Anand · Software engineer">
+  <meta property="og:description" content="A sports-car garage of projects, from a C++20 market maker to a drone swarm, plus problem-solving telemetry from LeetCode and Codeforces.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/main.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/addons/",
+        "lenis": "/vendor/lenis/lenis.mjs"
+      }
+    }
+  </script>
+  <link rel="modulepreload" href="/vendor/three/build/three.module.js">
+  <link rel="modulepreload" href="/vendor/three/build/three.core.js">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- The garage: a WebGL scene with the sports cars, fixed behind the page. -->
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="scene-shade" aria-hidden="true"></div>
+
+  <!-- Loader: a tachometer that revs with the download. -->
+  <div id="loader" class="loader" role="status" aria-live="polite">
+    <div class="loader-dial">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="rev-grad" x1="0" x2="1">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="0.7" stop-color="#ffb020"/>
+            <stop offset="1" stop-color="#ff2d2d"/>
+          </linearGradient>
+        </defs>
+        <path class="loader-track" d="M 38 156 A 80 80 0 1 1 162 156" />
+        <path class="loader-fill" d="M 38 156 A 80 80 0 1 1 162 156" pathLength="100" />
+        <g class="loader-ticks"></g>
+        <line class="loader-needle" x1="100" y1="100" x2="100" y2="34" />
+        <circle cx="100" cy="100" r="7" class="loader-hub" />
+      </svg>
+      <div class="loader-read"><b class="loader-pct">0</b><span>% · starting the engine</span></div>
+    </div>
+  </div>
+
+  <!-- Left navigation panel. -->
+  <aside class="sidebar" id="sidebar" aria-label="Site">
+    <a class="brand" href="#home">
+      <span class="badge" aria-hidden="true">AA</span>
+      <span class="brand-text"><b>Ashwini Anand</b><small>Software engineer</small></span>
+    </a>
+
+    <nav class="side-nav" id="side-nav" aria-label="Sections">
+      <a href="#home" data-sec="home"><span class="gear">1</span><span class="lbl">Home<small>The garage</small></span></a>
+      <a href="#about" data-sec="about"><span class="gear">2</span><span class="lbl">About<small>The driver</small></span></a>
+      <a href="#projects" data-sec="projects"><span class="gear">3</span><span class="lbl">Projects<small><span data-project-count>Nine</span> builds</small></span></a>
+      <a href="#stats" data-sec="stats"><span class="gear">4</span><span class="lbl">Problem solving<small>Telemetry</small></span></a>
+      <a href="#contact" data-sec="contact"><span class="gear">5</span><span class="lbl">Contact<small>Pit stop</small></span></a>
+    </nav>
+
+    <div class="dash" aria-hidden="true">
+      <div class="shift-lights" id="shift-lights"></div>
+      <div class="dash-row">
+        <div class="dash-speed"><b id="dash-speed">0</b><span>km/h</span></div>
+        <div class="dash-gear"><span>Gear</span><b id="dash-gear">1</b></div>
+      </div>
+      <div class="dash-lap"><i id="dash-lap"></i></div>
+      <div class="dash-lap-label"><span>Lap</span><span id="dash-lap-pct">0%</span></div>
+    </div>
+
+    <div class="side-links" id="side-links"></div>
+  </aside>
+  <button class="menu-btn" id="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false">
+    <span class="menu-icon" aria-hidden="true"><i></i><i></i></span><span class="menu-label">Menu</span>
+  </button>
+  <div class="side-backdrop" id="side-backdrop" hidden></div>
+
+  <main id="main">
+    <!-- 1. Home -->
+    <section id="home" class="hero" data-sec="home">
+      <div class="hero-inner">
+        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Software engineer · IIT Roorkee</p>
+        <h1 class="hero-name"><span class="hn-1">Ashwini</span> <span class="hn-2">Anand</span></h1>
+        <p class="hero-intro" id="hero-intro"></p>
+        <div class="hero-cta">
+          <a class="btn btn-red" href="#projects">See the projects<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn" id="hero-resume" href="#" target="_blank" rel="noopener">Résumé<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        </div>
+        <ul class="hero-specs" id="hero-specs"></ul>
+      </div>
+
+      <div class="config" id="config" aria-label="Car configurator">
+        <div class="config-head"><span>Paint</span><b id="paint-name">Carmine Candy</b></div>
+        <div class="swatches" id="swatches" role="radiogroup" aria-label="Paint colour"></div>
+        <div class="config-btns">
+          <button class="chip-btn" type="button" id="btn-lights" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6c4 0 7 2.7 7 6s-3 6-7 6c-1.2 0-2-1-2-2V8c0-1 .8-2 2-2zM3 9h6M3 12h6M3 15h6"/></svg>Headlights
+          </button>
+          <button class="chip-btn" type="button" id="btn-doors" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l7-5h9v16zM14 13h2"/></svg>Doors
+          </button>
+          <button class="chip-btn" type="button" id="btn-spin" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Turntable
+          </button>
+        </div>
+      </div>
+
+      <a class="scroll-cue" href="#about"><span class="scroll-cue-line" aria-hidden="true"></span>Scroll to drive</a>
+    </section>
+
+    <!-- 2. About -->
+    <section id="about" class="sec about" data-sec="about">
+      <div class="sec-inner">
+        <p class="sec-tag"><span>02</span>The driver</p>
+        <div class="about-grid">
+          <div class="about-copy">
+            <h2 class="h2">I like to know how things work under the hood.</h2>
+            <div class="about-bio" id="about-bio"></div>
+          </div>
+          <div class="spec-sheet">
+            <div class="spec-head"><span>Spec sheet</span><span class="spec-code">AA-01</span></div>
+            <dl class="spec-list" id="about-facts"></dl>
+          </div>
+        </div>
+        <div class="tread" aria-label="Languages and tools">
+          <div class="tread-row" id="stack-a"></div>
+          <div class="tread-row rev" id="stack-b"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Projects: pinned while the cards slide past side by side. -->
+    <section id="projects" class="track" data-sec="projects">
+      <div class="track-pin">
+        <header class="track-head">
+          <div>
+            <p class="sec-tag"><span>03</span>Projects</p>
+            <h2 class="h2"><span data-project-count>Nine</span> builds, side by side.</h2>
+          </div>
+          <div class="track-tools">
+            <div class="filters" id="filters" role="toolbar" aria-label="Filter projects"></div>
+            <div class="track-nav">
+              <span class="track-count"><b id="track-now">01</b> / <span id="track-total">09</span></span>
+              <button class="round-btn" type="button" id="track-prev" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <button class="round-btn" type="button" id="track-next" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+        </header>
+        <div class="track-rail" id="track-rail">
+          <div class="track-strip" id="track-strip"></div>
+        </div>
+        <div class="track-map" aria-hidden="true">
+          <div class="track-map-line"><i id="track-fill"></i></div>
+          <div class="track-map-ticks" id="track-ticks"></div>
+          <span class="track-car" id="track-car"><svg viewBox="0 0 48 20"><path d="M3 14c0-2 1-3 3-3.6L14 8c3-2.6 7-4 12-4 5 0 9 1.6 12 4.6l5 .9c2 .4 3 1.6 3 3.6V15H3z"/><circle cx="13" cy="15.5" r="3.5"/><circle cx="36" cy="15.5" r="3.5"/></svg></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Problem solving -->
+    <section id="stats" class="sec stats" data-sec="stats">
+      <div class="sec-inner">
+        <p class="sec-tag"><span>04</span>Telemetry</p>
+        <div class="stats-head">
+          <h2 class="h2">Problem solving, read off the gauges.</h2>
+          <p class="stats-note" id="stats-note"></p>
+        </div>
+        <div class="gauges" id="gauges"></div>
+        <div class="cf-accounts" id="cf-accounts" aria-label="Codeforces accounts"></div>
+        <div class="traces">
+          <figure class="trace-card" id="trace-cf"></figure>
+          <figure class="trace-card" id="trace-lc"></figure>
+        </div>
+        <div class="lc-split" id="lc-split"></div>
+      </div>
+    </section>
+
+    <!-- 5. Contact -->
+    <section id="contact" class="sec contact" data-sec="contact">
+      <div class="sec-inner">
+        <p class="sec-tag"><span>05</span>Pit stop</p>
+        <h2 class="contact-title">Got a build in mind? <span>Let’s take it for a drive.</span></h2>
+        <div class="contact-row">
+          <a class="btn btn-red btn-big" id="mail-link" href="#">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg><span id="mail-text"></span>
+          </a>
+          <button class="btn btn-big" type="button" id="copy-mail">Copy address</button>
+        </div>
+        <div class="contact-links" id="contact-links"></div>
+      </div>
+      <footer class="foot">
+        <p>© 2026 Ashwini Anand · Built with three.js · Hosted on Firebase</p>
+        <p class="credits">Car: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">“Car Concept”</a> by Eric Chadwick, Darmstadt Graphics Group (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), from the Khronos glTF Sample Assets, based on a CC0 model by Unity Fan. Changed here: logos removed, licence plate replaced, extra paint colours.</p>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Project detail sheet: slides in from the right like a pit-lane board. -->
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-panel">
+      <header class="sheet-top">
+        <button class="round-btn" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+        <span class="sheet-num" id="sheet-num"></span>
+        <div class="sheet-nav">
+          <button class="round-btn" type="button" data-step="-1" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="round-btn" type="button" data-step="1" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </header>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

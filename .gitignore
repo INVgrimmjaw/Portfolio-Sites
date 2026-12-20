@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.firebase/
+firebase-debug.log
+*.log
+*.local
+.DS_Store
+
+# Copies made by `npm run sync` from content/. Edit the files in content/ instead.
+car-themed-portfolio/public/js/data/profile.js
+car-themed-portfolio/public/js/data/projects.js
+space-themed-portfolio/src/data/profile.js
+space-themed-portfolio/src/data/projects.js
