@@ -7,7 +7,7 @@ and GitHub Actions deploys whichever one is live to Firebase Hosting on Google's
 | --- | --- | --- | --- |
 | `car` | [`car-themed-portfolio/`](car-themed-portfolio/README.md) | A studio sports car on a turntable, left navigation panel, projects on a sliding track | None: `public/` deploys as it is |
 | `space` | [`space-themed-portfolio/`](space-themed-portfolio/README.md) | A flight from low Earth orbit to one light-day out | Vite, to `dist/` |
-| `future` | [`future-themed-portfolio/`](future-themed-portfolio/README.md) | An interface from the near future: a Mac-window cover over a canvas sculpture, a curved wall of project posters, command palette, rating chart, night and day themes. No WebGL | None: `public/` deploys as it is |
+| `future` | [`future-themed-portfolio/`](future-themed-portfolio/README.md) | An interface from the near future: one screen that never scrolls, a glass app window over a canvas sculpture, with a navbar that swaps the views in place, a curved wall of the same live project demos as the other two sites, command palette, rating chart, night and day themes. No WebGL | None: `public/` deploys as it is |
 
 ## What is where
 
@@ -53,11 +53,10 @@ trouble.
 1. Edit `content/projects.js`. A template for a new project is at the top of the file.
    The order of the list is the order on the sites. "Nine projects" and the other counts
    follow the length of the list on every site.
-2. `visual` is optional, and only the car and space sites use it. Leave it out, and they
+2. `visual` is optional, and all three sites use it. Leave it out, and they
    show a panel that types out code in the project's language, captioned with its stack.
-   To give a project a live visual of its own, add a function to both of those sites'
-   `visuals.js` and to `REGISTRY` there. The future site needs nothing: it draws a poster
-   from the project's own data.
+   To give a project a live visual of its own, add a function to each site's `visuals.js`
+   (car, space and future) and to `REGISTRY` there.
 3. Run `npm run check`. It names any missing field, repeated id, unknown category or broken
    link by project.
 4. Commit and push. Every site gets the change, and the live one is deployed.
@@ -129,8 +128,8 @@ git push -u origin main
 ### Free-tier limits
 
 - **Firebase Spark:** 10 GB of storage and 360 MB of transfer a day. A first visit costs
-  about 4 MB on the car site, 0.4 MB on the space site and 0.2 MB on the future site, so
-  they serve roughly 85, 900 and 1,800 new visitors a day.
+  about 4 MB on the car site, 0.4 MB on the space site and 0.3 MB on the future site, so
+  they serve roughly 85, 900 and 1,200 new visitors a day.
 - **GitHub Actions:** unlimited minutes for a public repository, and 2,000 a month for a
   private one. A run takes about two to three minutes.
 

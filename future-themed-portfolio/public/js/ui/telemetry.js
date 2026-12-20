@@ -1,4 +1,4 @@
-// The telemetry section: headline tiles, the rating chart with Codeforces and LeetCode tabs,
+// The telemetry view: headline tiles, the rating chart with Codeforces and LeetCode tabs,
 // the LeetCode difficulty split and badges, and a card for each Codeforces account. The
 // Codeforces ratings refresh from the public API once the page has loaded.
 
@@ -44,25 +44,25 @@ export function initTelemetry({ stats, cfHistory, cfOtherHistory = {}, lcHistory
   ];
   const cfRank = rankOf(cf.rating);
   $('tiles').innerHTML = `
-    <article class="tile panel rv">
+    <article class="tile panel">
       <p class="tile-k mono">Problems solved</p>
       <p class="tile-v">${numHTML(total)}</p>
       <div class="split" role="img" aria-label="${parts.map((p) => `${p.k} ${p.v}`).join(', ')}">${parts.map((p) => `<span class="${p.cls}" style="flex-grow:${p.v}"></span>`).join('')}</div>
-      <ul class="split-key mono">${parts.map((p) => `<li><i class="${p.cls}"></i>${p.k} ${fmt(p.v)}</li>`).join('')}</ul>
+      <ul class="split-key">${parts.map((p) => `<li><i class="${p.cls}"></i>${p.k} ${fmt(p.v)}</li>`).join('')}</ul>
     </article>
-    <article class="tile panel rv ${cfRank.cls}" id="cf-tile">
+    <article class="tile panel ${cfRank.cls}" id="cf-tile">
       <p class="tile-k mono">Codeforces <span class="live-badge" id="cf-live" hidden>live</span></p>
       <p class="tile-v rank-ink" id="cf-tile-v">${numHTML(cf.rating, { plain: true })}</p>
       <p class="tile-sub"><b class="rank-ink" id="cf-tile-rank">${esc(cf.rank)}</b>, the best of ${accounts.length} accounts</p>
       <p class="tile-foot mono">${cf.allContests ?? cf.contests} rated rounds · ${fmt(cf.solved)} solved</p>
     </article>
-    <article class="tile panel rv">
+    <article class="tile panel">
       <p class="tile-k mono">LeetCode contests</p>
       <p class="tile-v">${numHTML(lc.rating, { plain: true })}</p>
       <p class="tile-sub"><b>Top ${lc.topPct}%</b> of contestants</p>
       <p class="tile-foot mono">Peak ${lc.maxRating} · ${lc.contests} contests</p>
     </article>
-    <article class="tile panel rv">
+    <article class="tile panel">
       <p class="tile-k mono">CodeChef</p>
       <p class="tile-v">${numHTML(cc.rating, { plain: true })}</p>
       <p class="tile-sub"><b class="stars" aria-label="${cc.stars} stars">${'★'.repeat(cc.stars)}</b> rating</p>
@@ -112,6 +112,8 @@ export function initTelemetry({ stats, cfHistory, cfOtherHistory = {}, lcHistory
       if (on && focus) t.focus();
     }
     chart.set(tab === 'cf' ? cfSeries : lcSeries, tab === 'cf' ? bands : []);
+    $('side-cf').hidden = tab !== 'cf';
+    $('side-lc').hidden = tab !== 'lc';
     renderLegend();
     summary.textContent = summarise();
   }
@@ -146,16 +148,16 @@ export function initTelemetry({ stats, cfHistory, cfOtherHistory = {}, lcHistory
   const maxDiff = Math.max(...diff.map((d) => d.v));
   const badges = [...(lc.badges || []).map((b) => ['LeetCode', b]), ...(cc.badges || []).map((b) => ['CodeChef', b])];
   $('lc-card').innerHTML = `
-    <div class="card-headline"><h3>LeetCode</h3><p class="mono">${fmt(lc.solved)} solved</p></div>
-    <ul class="diff">${diff
+    <div class="card-headline"><h3 class="side-h" id="side-lc-h">LeetCode</h3><p class="mono">${fmt(lc.solved)} solved</p></div>
+    <div class="lc-grid"><ul class="diff">${diff
       .map((d) => `<li class="${d.cls}"><span class="diff-k">${d.k}</span><span class="bar"><i style="--w:${((d.v / maxDiff) * 100).toFixed(1)}%"></i></span><b>${d.v}</b></li>`)
       .join('')}</ul>
     <dl class="mini-stats mono">
       <div><dt>Max streak</dt><dd>${lc.maxStreak} days</dd></div>
       <div><dt>Active days</dt><dd>${lc.activeDays}</dd></div>
       <div><dt>Global rank</dt><dd>${fmt(lc.globalRank)}</dd></div>
-    </dl>
-    ${badges.length ? `<p class="label mono">Badges</p><ul class="badges">${badges.map(([src, b]) => `<li><span class="mono">${esc(src)}</span>${esc(b)}</li>`).join('')}</ul>` : ''}`;
+    </dl></div>
+    ${badges.length ? `<p class="label mono">Badges</p><ul class="badges">${badges.map(([src, b]) => `<li title="${esc(src)}"><i class="${src === 'LeetCode' ? 'b-lc' : 'b-cc'}" aria-hidden="true"></i><span class="sr-only">${esc(src)}: </span>${esc(b)}</li>`).join('')}</ul>` : ''}`;
 
   /* ---------------------------------------------------- Account cards */
   $('accounts').innerHTML = accounts
@@ -165,7 +167,7 @@ export function initTelemetry({ stats, cfHistory, cfOtherHistory = {}, lcHistory
       const { line, area } = sparkPath(values);
       const rk = rankOf(a.rating);
       return `
-      <a class="acct panel rv ${rk.cls}" href="https://codeforces.com/profile/${encodeURIComponent(a.handle)}" target="_blank" rel="noopener" data-h="${esc(a.handle)}" aria-label="${esc(a.handle)} on Codeforces">
+      <a class="acct ${rk.cls}" href="https://codeforces.com/profile/${encodeURIComponent(a.handle)}" target="_blank" rel="noopener" data-h="${esc(a.handle)}" aria-label="${esc(a.handle)} on Codeforces">
         <span class="acct-top"><span class="acct-dot"></span><span class="acct-handle mono">${esc(a.handle)}</span>${i === 0 ? '<span class="tag mono">main</span>' : ''}</span>
         <span class="acct-rating"><b class="rank-ink" data-r>${a.rating}</b><span data-rank>${esc(a.rank)}</span></span>
         <svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area" d="${area}"/><path class="spark-line" d="${line}" vector-effect="non-scaling-stroke"/></svg>
@@ -174,8 +176,9 @@ export function initTelemetry({ stats, cfHistory, cfOtherHistory = {}, lcHistory
     })
     .join('');
 
-  $('asof').textContent = `Read from the public profiles on ${stats.asOf}, and Codeforces on ${cf.asOf || stats.asOf}. The Codeforces ratings refresh live when the page loads.`;
-  initCounters($('telemetry'));
+  $('asof').textContent = `As of ${stats.asOf} · Codeforces refreshes live`;
+  $('asof').title = `Read from the public profiles on ${stats.asOf}, and Codeforces on ${cf.asOf || stats.asOf}. The Codeforces ratings refresh live when the page loads.`;
+  initCounters(document.querySelector('[data-panel="telemetry"]'));
 
   /* ------------------------------------------------------- Live refresh */
   const setRank = (el, rating) => {

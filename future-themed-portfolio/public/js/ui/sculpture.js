@@ -1,10 +1,11 @@
-// The cover's sculpture: a ring of thin, glossy violet blades that twist as they go round,
-// like a turbine folded into a loop. It is drawn with the 2D canvas (no WebGL) at the
-// screen's full pixel density: each blade is a flat outline, projected with perspective and
-// painted back to front, lit on its face and rimmed with light on its edge.
+// The stage's sculpture, behind the app window: a ring of thin, glossy violet blades that
+// twist as they go round, like a turbine folded into a loop. It is drawn with the 2D canvas
+// (no WebGL) at the screen's full pixel density: each blade is a flat outline, projected
+// with perspective and painted back to front, lit on its face and rimmed with light on its
+// edge.
 //
-// It turns slowly while the cover is on screen, at about 30 frames a second, stops when the
-// cover scrolls away or the tab is hidden, and stands still under reduced motion.
+// It turns slowly at about 30 frames a second, stops while it is out of sight (the browser
+// also pauses it in a hidden tab), and stands still under reduced motion.
 
 import { reducedMotion } from './util.js';
 

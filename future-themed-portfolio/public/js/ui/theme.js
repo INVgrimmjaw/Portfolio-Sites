@@ -5,7 +5,7 @@
 
 import { reducedMotion } from './util.js';
 
-const COLORS = { night: '#05060c', day: '#f2f4fb' };
+const COLORS = { night: '#0a0530', day: '#2a1ca8' };
 
 export function initTheme({ buttons = [] } = {}) {
   const root = document.documentElement;

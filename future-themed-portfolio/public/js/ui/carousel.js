@@ -1,7 +1,7 @@
 // The project carousel. Cards stand on the inside of a curved wall, as in a cinema: the one
 // in the middle sits furthest back and flat to the viewer, and the ones beside it turn in
-// towards the viewer and grow. Prev and Next, the dashes, a sideways drag or swipe, a
-// sideways trackpad scroll and the arrow keys all move it. A click on a side card brings it
+// towards the viewer and grow. Prev and Next, the dashes, a sideways drag or swipe, the
+// mouse wheel or trackpad and the arrow keys all move it. A click on a side card brings it
 // to the middle; a click on the middle card opens it.
 //
 // With enough cards to fill the curve the ring has no ends, and the seam stays out of sight.
@@ -11,8 +11,11 @@ import { reducedMotion } from './util.js';
 
 const HIDE = 1.32; // radians: cards turned further than this are not shown
 const FADE = 1.02; // and from here they start to fade
+const ASPECT = 1.38; // a card's picture, width over height
+const FOOT = 64; // a card's frame and caption row, in px
+const ROOM = 1.32; // the outer cards turn in and come closer, so they show this much taller
 
-export function createCarousel({ root, track, prev, next, dots, label }) {
+export function createCarousel({ root, track, prev, next, dots, label, onVisible = () => {} }) {
   let items = [];
   let pos = 0; // the card at the middle, fractional while moving
   let target = 0;
@@ -31,10 +34,16 @@ export function createCarousel({ root, track, prev, next, dots, label }) {
 
   function measure() {
     const w = root.clientWidth;
-    const cw = w < 700 ? Math.min(w * 0.72, 340) : Math.min(Math.max(w * 0.235, 280), 400);
+    const h = root.clientHeight;
+    if (!w || !h) return; // the view is hidden; it measures again when shown
+    // As wide as the screen allows, and never taller than the space the wall has.
+    const byWidth = w < 700 ? Math.min(w * 0.72, 340) : Math.min(Math.max(w * 0.27, 260), 440);
+    const byHeight = (h / ROOM - FOOT) * ASPECT;
+    const cw = Math.max(160, Math.min(byWidth, byHeight));
     const R = Math.max(w * 0.5, cw * 2.1);
     geo = { cw, R, step: (cw * 1.07) / R };
     root.style.setProperty('--cw', `${cw.toFixed(1)}px`);
+    root.style.setProperty('--ch', `${(cw / ASPECT + FOOT).toFixed(1)}px`);
     track.style.perspective = `${Math.max(w * 1.2, 1100).toFixed(0)}px`;
     const wasLoop = loop;
     loop = n() * geo.step >= 2 * HIDE + geo.step;
@@ -68,7 +77,15 @@ export function createCarousel({ root, track, prev, next, dots, label }) {
       el.classList.toggle('is-off', abs > HIDE - 0.02);
       el.classList.toggle('is-center', Math.abs(d) < 0.5);
     });
+    // Tell the page which cards can be seen, so only their demos run.
+    const seen = items.filter((el) => !el.classList.contains('is-off'));
+    const key = seen.map((el) => items.indexOf(el)).join(',');
+    if (key !== lastSeen) {
+      lastSeen = key;
+      onVisible(seen);
+    }
   }
+  let lastSeen = '';
 
   function tick(t) {
     const dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 1 / 60;
@@ -144,7 +161,7 @@ export function createCarousel({ root, track, prev, next, dots, label }) {
     if (!drag.active) {
       if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
       if (Math.abs(dy) > Math.abs(dx)) {
-        drag = null; // an up-and-down move scrolls the page
+        drag = null; // an up-and-down move is not a turn of the wall
         return;
       }
       drag.active = true;
@@ -202,16 +219,19 @@ export function createCarousel({ root, track, prev, next, dots, label }) {
   );
   track.addEventListener('dragstart', (e) => e.preventDefault());
 
-  // Sideways trackpad scrolling; an up-and-down wheel still scrolls the page.
+  // The page never scrolls, so a mouse wheel or a trackpad, either way, turns the wall.
   let wheelTimer = 0;
   root.addEventListener(
     'wheel',
     (e) => {
-      if (!n() || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      if (!n() || e.ctrlKey) return;
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!delta) return;
       e.preventDefault();
       cancelAnimationFrame(raf);
       raf = 0;
-      let p = pos + e.deltaX / pxPerCard();
+      const px = e.deltaMode === 1 ? delta * 40 : e.deltaMode === 2 ? delta * pxPerCard() : delta;
+      let p = pos + px / pxPerCard();
       if (!loop) p = Math.min(Math.max(p, -0.3), n() - 0.7);
       pos = target = p;
       render();
@@ -253,6 +273,7 @@ export function createCarousel({ root, track, prev, next, dots, label }) {
       cancelAnimationFrame(raf);
       raf = 0;
       lastCurrent = -2;
+      lastSeen = '';
       loop = n() * geo.step >= 2 * HIDE + geo.step;
       pos = target = loop ? 0 : Math.floor((n() - 1) / 2);
       render();

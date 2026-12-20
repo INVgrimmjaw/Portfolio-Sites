@@ -1,57 +1,82 @@
-// The top bar: a reading-progress line, scroll-spy that marks the section in view, a sliding
-// highlight on the links (it follows the pointer before any click, as on Codeforces), and the
-// menu sheet that replaces the links on narrow screens. While the cover's window, with its
-// own bar, is on screen, the site bar stays tucked away above the page.
+// The navbar and its views. The page never scrolls: each link swaps the view inside the app
+// window, the way a desktop app changes panes. The address keeps the view (#profile, #work…),
+// so Back and Forward step between views and a view can be linked to. A project sheet's
+// address (#work/<id>) leaves the current view in place behind it; opened from a link, it
+// shows the projects behind it.
+//
+// The links share a sliding highlight that follows the pointer before any click, as on
+// Codeforces. On narrow screens a menu sheet replaces the links.
 
 import { $, lockScroll } from './util.js';
 import { createSlider } from './slider.js';
 
-export function initNav({ onSearch } = {}) {
-  const bar = $('bar');
-  const nav = $('nav');
-  const progress = $('progress');
-  const links = [...nav.querySelectorAll('a')];
-  const coverNav = $('app-nav');
-  const sections = links.map((a) => document.getElementById(a.dataset.sec));
-  let current = null;
-  const slider = createSlider(nav, { items: 'a', current: () => current });
+export const VIEWS = ['home', 'profile', 'work', 'telemetry', 'contact'];
 
-  function spy() {
-    const line = innerHeight * 0.38;
-    let active = null;
-    sections.forEach((s, i) => {
-      if (s && s.getBoundingClientRect().top <= line) active = links[i];
-    });
-    const doc = document.documentElement;
-    if (innerHeight + scrollY >= doc.scrollHeight - 4) active = links.at(-1);
-    if (active !== current) {
-      current?.removeAttribute('aria-current');
-      current = active;
-      current?.setAttribute('aria-current', 'location');
+/** The view an address names: a view's own name, or null for a project sheet or nothing known. */
+function viewOf(hash) {
+  const m = /^#([a-z]+)(\/.*)?$/.exec(hash || '');
+  if (!m) return null;
+  if (m[2]) return m[1] === 'work' ? 'sheet' : null;
+  if (m[1] === 'top') return 'home';
+  return VIEWS.includes(m[1]) ? m[1] : null;
+}
+
+export function initNav({ onSearch, onShow } = {}) {
+  const nav = $('nav');
+  const links = [...nav.querySelectorAll('a[data-view]')];
+  const panels = Object.fromEntries([...document.querySelectorAll('[data-panel]')].map((el) => [el.dataset.panel, el]));
+  let current = null;
+  let currentLink = null;
+  const slider = createSlider(nav, { items: 'a', current: () => currentLink });
+
+  function show(view, { focus = false } = {}) {
+    if (!panels[view]) return;
+    if (view !== current) {
+      for (const [k, p] of Object.entries(panels)) p.hidden = k !== view;
+      const el = panels[view];
+      el.hidden = false;
+      // Restart the entrance each time the view comes back.
+      el.classList.remove('enter');
+      void el.offsetWidth;
+      el.classList.add('enter');
+      current = view;
+      currentLink?.removeAttribute('aria-current');
+      currentLink = links.find((a) => a.dataset.view === view) || null;
+      currentLink?.setAttribute('aria-current', 'page');
       slider.update();
+      onShow?.(view, el);
     }
-    const max = doc.scrollHeight - innerHeight;
-    progress.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
-    bar.classList.toggle('scrolled', scrollY > 8);
-    bar.classList.toggle('away', !!coverNav && coverNav.getBoundingClientRect().bottom > 0);
+    if (focus) {
+      const h = panels[view].querySelector('h1, h2');
+      if (h) {
+        h.setAttribute('tabindex', '-1');
+        h.focus({ preventScroll: true });
+      }
+    }
   }
 
-  let queued = false;
-  const onScroll = () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      spy();
-    });
-  };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => {
-    onScroll();
-    slider.refresh();
-  });
+  function fromAddress(focus = false) {
+    const v = viewOf(location.hash);
+    if (v === 'sheet') {
+      if (!current) show('work'); // opened from a link: the projects sit behind the sheet
+      return;
+    }
+    show(v || 'home', { focus });
+  }
+
+  addEventListener('hashchange', () => fromAddress());
+  addEventListener('popstate', () => fromAddress());
+  addEventListener('resize', () => slider.refresh());
   document.fonts?.ready.then(() => slider.refresh());
-  spy();
+  fromAddress();
+
+  /** Go to a view as a link would: a new history entry, unless it is already showing. */
+  function go(view, { focus = false } = {}) {
+    if (!VIEWS.includes(view)) return;
+    const h = `#${view}`;
+    if (location.hash !== h) history.pushState(null, '', h);
+    show(view, { focus });
+  }
 
   /* ------------------------------------------------------------- Menu */
   const menu = $('menu');
@@ -59,6 +84,7 @@ export function initNav({ onSearch } = {}) {
   let opener = null;
   const openMenu = (btn) => {
     opener = btn;
+    for (const a of menu.querySelectorAll('a[data-view]')) a.toggleAttribute('aria-current', a.dataset.view === current);
     menu.showModal();
     lockScroll(true);
     btn.setAttribute('aria-expanded', 'true');
@@ -83,11 +109,18 @@ export function initNav({ onSearch } = {}) {
       opener?.focus();
       return;
     }
-    if (e.target.closest('a[href^="#"]')) closeMenu(); // the link then scrolls as usual
+    const a = e.target.closest('a[data-view]');
+    if (a) {
+      e.preventDefault();
+      closeMenu();
+      go(a.dataset.view, { focus: true });
+    }
     if (e.target.closest('[data-menu-search]')) {
       closeMenu();
       onSearch?.();
     }
   });
-  matchMedia('(min-width: 900px)').addEventListener('change', (e) => e.matches && closeMenu());
+  matchMedia('(min-width: 961px)').addEventListener('change', (e) => e.matches && closeMenu());
+
+  return { go, current: () => current };
 }

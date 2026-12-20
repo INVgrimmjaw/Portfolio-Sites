@@ -1,60 +1,10 @@
-// Entrance motion: elements marked .rv fade up as they scroll into view, the role line
-// decodes from random characters, and numbers count up once when first seen. All of it is
-// skipped under prefers-reduced-motion, where everything simply shows.
+// Numbers that count up once, the first time their view shows them. Skipped under
+// prefers-reduced-motion, where the final values simply show.
 
 import { fmt, reducedMotion } from './util.js';
 
-export function initReveal() {
-  const root = document.documentElement;
-  if (reducedMotion() || !('IntersectionObserver' in window)) {
-    root.classList.add('no-reveal');
-    return { observe() {} };
-  }
-  const io = new IntersectionObserver(
-    (entries) => {
-      let k = 0;
-      for (const en of entries) {
-        if (!en.isIntersecting) continue;
-        en.target.style.setProperty('--d', `${Math.min(k++, 6) * 70}ms`);
-        en.target.classList.add('in');
-        io.unobserve(en.target);
-      }
-    },
-    { rootMargin: '0px 0px -6% 0px', threshold: 0.06 },
-  );
-  const observe = (scope = document) => scope.querySelectorAll('.rv:not(.in)').forEach((el) => io.observe(el));
-  observe();
-  return { observe };
-}
-
-const NOISE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#%&*+<>=';
-
-/** Types text in from scrambled characters, left to right. */
-export function decode(el, text, { duration = 1100, delay = 250 } = {}) {
-  if (reducedMotion()) {
-    el.textContent = text;
-    return;
-  }
-  const chars = [...text];
-  el.textContent = chars.map((c) => (c === ' ' ? ' ' : NOISE[(Math.random() * NOISE.length) | 0])).join('');
-  let start = 0;
-  const frame = (now) => {
-    if (!start) start = now + delay;
-    const p = Math.max(0, Math.min(1, (now - start) / duration));
-    const fixed = Math.floor(p * chars.length);
-    let out = '';
-    for (let i = 0; i < chars.length; i++) {
-      const c = chars[i];
-      out += i < fixed || c === ' ' || c === '·' ? c : NOISE[(Math.random() * NOISE.length) | 0];
-    }
-    el.textContent = out;
-    if (p < 1) requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-}
-
 /**
- * A number that counts up the first time it scrolls into view. The markup pairs an
+ * A number that counts up the first time it comes into sight. The markup pairs an
  * aria-hidden span that animates with a visually hidden one holding the real value.
  */
 export const numHTML = (value, { plain = false } = {}) => {

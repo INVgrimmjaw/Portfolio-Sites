@@ -1,7 +1,8 @@
 # Credits
 
-The code, icons, posters, the ring sculpture and the favicon were written for this site. It uses no third-party
-code.
+The code, icons, the ring sculpture and the favicon were written for this site. The live
+project demos (`public/js/ui/visuals.js`) are the same code as the car and space sites', in
+the space site's colours. It uses no third-party code.
 
 ## Fonts
 

@@ -1,46 +1,51 @@
 # Ashwini Anand · future portfolio
 
-A portfolio styled as an interface from the near future. It opens on a cover: a violet
-stage with a twisted ring sculpture, and in front of it the portfolio as a glass Mac app
-window. The projects follow on a curved wall of poster cards. There is no WebGL and no
-three.js: the sculpture is drawn on a 2D canvas and the wall is CSS perspective.
+A portfolio styled as an interface from the near future, on one screen that never scrolls.
+A dark violet stage fills the whole window, with a twisted ring sculpture turning in it, and
+in front of it the portfolio is a glass app window. The navbar at its top swaps the views
+in place: Home, Profile, Projects, Telemetry and Contact. There is no WebGL and no
+three.js: the sculpture is drawn on a 2D canvas and the project wall is CSS perspective.
 
-- **Cover.** A Mac-style window (traffic lights, title, search and theme buttons) holding
-  the app's own nav, badges, headline, intro, two buttons, a glowing orb whose glass chip
-  cycles through the projects, a strip of the stacks used and a status bar with live stats
-  and a clock. The ring behind it is about 110 shaded blades, depth-sorted and turning
-  slowly; it pauses when off-screen and holds still under "reduce motion". The site's own
-  bar stays hidden while the window's nav is in view.
-
-- **Night and day themes.** The page follows the system setting until the visitor picks
-  one with the theme button or the `T` key. The new theme spreads out in a circle from the
-  button, and the choice is remembered.
-- **Command palette.** `Ctrl K` (or `⌘ K` on a Mac) opens one search box for the
-  sections, every project, actions (theme, copy email, résumé) and the profile links. It
-  works fully from the keyboard and with screen readers (an ARIA combobox).
-- **Work.** A curved wall of white-framed cards: the side cards turn in towards the
-  viewer, and the one in the middle is the current project. Drag or swipe it (it springs
-  to the nearest card), use Prev and Next, the dashes, a sideways scroll or `←` `→`. A
-  side card clicked comes to the middle; the middle card opens the project's sheet. Search
-  by name, stack or language (`/` focuses the box) and filter by category; with fewer
-  cards than fill the curve, the wall stops at its ends instead of looping. Every card
-  has a poster made from the data alone, in one of four layouts (badge, dial, slab,
-  headline number), so a new project gets one with no artwork.
-- **Project sheet.** Opens from the side with the full write-up: metrics, sections,
-  stack and links. Each project has its own address (`#work/<id>`) that can be shared,
-  the back button closes the sheet, and `←` `→` step between projects.
+- **One screen.** The page itself never scrolls. Each navbar link shows its view inside the
+  window, with a sliding highlight under the current one and a short entrance. Every view
+  has its own address (`#home`, `#profile`, `#work`, `#telemetry`, `#contact`), so
+  links can be shared and the back button steps through the views. The views are sized to
+  fit desktop and laptop screens down to about 1024 × 650; on a phone, a long view
+  (profile, telemetry, contact) scrolls inside the window, and the navbar becomes a
+  full-screen menu.
+- **Home.** Badges, the headline, the intro, two buttons, and a glowing orb whose glass chip
+  cycles through the projects (a click opens that project).
+- **Projects.** A curved wall of white-framed cards: the side cards turn in towards the
+  viewer, and the one in the middle is the current project. Each card shows the project's
+  live demo, the same as on the car and space sites (an order book, candles, a drone swarm,
+  a cube solver and so on); only the cards in sight run, and only while the view is open.
+  Drag or swipe the wall (it springs to the nearest card), use Prev and Next, the dashes,
+  the mouse wheel or `←` `→`. A side card clicked comes to the middle; the middle card
+  opens the project's sheet. Search by name, stack or language (`/` focuses the box) and
+  filter by category; with fewer cards than fill the curve, the wall stops at its ends
+  instead of looping.
+- **Project sheet.** Opens from the side with the live demo at full size and the full
+  write-up: metrics, sections, stack and links. Each project has its own address
+  (`#work/<id>`), the back button closes the sheet, and `←` `→` step between projects.
 - **Telemetry.** Count-up tiles, a rating chart with Codeforces rank bands (one line per
-  Codeforces account, each toggled from the legend) and a LeetCode tab, the LeetCode
-  difficulty split and badges, and a card with a rating line for each Codeforces account.
-  The chart can be read with the pointer or, once focused, with the arrow keys; screen
-  readers hear each round. The Codeforces ratings refresh from the public API when the
-  page loads.
-- **Everywhere else.** A sliding highlight in the section nav, a scroll progress bar,
-  a full-screen menu on narrow screens, toasts, and `?` for the list of shortcuts.
+  Codeforces account, each toggled from the legend) and a LeetCode tab with the difficulty
+  split, contest stats and badges, beside a card with a rating line for each Codeforces
+  account. The chart can be read with the pointer or, once focused, with the arrow keys;
+  screen readers hear each round. The Codeforces ratings refresh from the public API when
+  the page loads.
+- **Night and day themes.** Night is the default dark violet; day is a lighter stage with
+  a white glass window. The page follows the system setting until the visitor picks one
+  with the theme button or the `T` key. The new theme spreads out in a circle from the
+  button, and the choice is remembered.
+- **Command palette.** `Ctrl K` (or `⌘ K` on a Mac) opens one search box for the views,
+  every project, actions (theme, copy email, résumé) and the profile links. It works fully
+  from the keyboard and with screen readers (an ARIA combobox).
+- **Keys.** `1`–`5` open the five views, `/` searches the projects, `T` switches the theme,
+  `Esc` closes whatever is open and `?` lists every shortcut.
 
 The native cursor is never changed: the CSS has no `cursor` rules, and nothing follows the
-pointer. With "reduce motion" turned on in the system, nothing drifts, slides, counts up or
-scrolls on its own, and everything still works.
+pointer. With "reduce motion" turned on in the system, nothing drifts, slides or counts up,
+the demos show one still frame, and everything still works.
 
 ## No build step
 
@@ -59,34 +64,37 @@ GitHub Actions deploys this site when `"live"` in `../portfolio.config.json` is 
 See "Deploying" in the [root README](../README.md) for the one-time setup and for
 switching.
 
-A first visit transfers about 0.2 MB (the three fonts are most of it), so the free 360 MB
-a day covers roughly 1,800 new visitors. `firebase.json` serves `public/`, keeps the HTML,
+A first visit transfers about 0.3 MB (the three fonts are most of it), so the free 360 MB
+a day covers roughly 1,200 new visitors. `firebase.json` serves `public/`, keeps the HTML,
 CSS and JavaScript fresh, caches the fonts for 30 days, and adds basic security headers.
 
 ## Layout
 
 ```
 public/
-  index.html          page shell: bar, cover window, sections, sheet, palette, menu, shortcuts
+  index.html          page shell: stage, app window with its navbar and five views, sheet,
+                      palette, menu, shortcuts
   css/main.css        all styles: tokens for both themes, components, layouts
-  js/main.js          fills the page, wires the palette, theme, keys and nav
-  js/ui/work.js       search, filters, the cards, the project sheet and its addresses
+  js/main.js          fills the views, wires the palette, theme, keys and navbar
+  js/ui/nav.js        the view router: navbar, addresses, back and forward, the phone menu
+  js/ui/work.js       search, filters, the cards, the project sheet and its addresses,
+                      and starting or stopping the live demos
   js/ui/carousel.js   the curved wall: layout, spring, drag, wheel, keys, dots
-  js/ui/poster.js     the generated project posters
-  js/ui/sculpture.js  the ring sculpture behind the cover window (canvas 2D)
+  js/ui/visuals.js    the live project demos, shared with the car and space sites
+  js/ui/sculpture.js  the ring sculpture on the stage behind the window (canvas 2D)
   js/ui/palette.js    the command palette
   js/ui/telemetry.js  tiles, chart tabs and legend, LeetCode card, account cards, live refresh
   js/ui/chart.js      the SVG rating chart
-  js/ui/glyph.js      the ring dials used on some posters
-  js/ui/              also theme, nav, slider, motion, toast, icons and small helpers
+  js/ui/              also theme, slider, motion, toast, icons and small helpers
   js/data/            profile.js and projects.js, copied from ../content/ (git-ignored)
   fonts/              Inter, Unbounded and JetBrains Mono, with their licences
   404.html            the not-found page
 ```
 
 To change the content, edit `../content/profile.js` and `../content/projects.js`, not the
-copies in `js/data/`: `npm run sync` overwrites those. A project's `visual` field is used
-by the car and space sites only; this site draws a poster for every project.
+copies in `js/data/`: `npm run sync` overwrites those. A project's `visual` field picks its
+live demo, as on the other two sites; without one, the card types out code in the
+project's language. A new demo goes into `js/ui/visuals.js` here and in the other sites'.
 
 ## Credits
 

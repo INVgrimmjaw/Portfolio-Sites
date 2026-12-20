@@ -16,10 +16,10 @@
 //     year: '2027',
 //     lang: 'TypeScript',         // the main language
 //     cat: 'fullstack',           // a category id from `categories`, other than 'all'
-//     visual: 'candles',          // optional, for the car and space sites. Leave it out and
-//                                 // they draw a code panel. Built-in: candles, orderbook,
-//                                 // network, chat, mcp, drones, cube, sonar, compress. The
-//                                 // future site ignores it and draws a glyph from the id.
+//     visual: 'candles',          // optional, the live demo on every site. Leave it out and
+//                                 // the sites draw a code panel. Built-in: candles,
+//                                 // orderbook, network, chat, mcp, drones, cube, sonar,
+//                                 // compress.
 //     summary: 'Two or three sentences on what it does.',
 //     metrics: [{ v: '3x', l: 'what the number measures' }],   // three read best
 //     stack: ['TypeScript', 'Node.js'],

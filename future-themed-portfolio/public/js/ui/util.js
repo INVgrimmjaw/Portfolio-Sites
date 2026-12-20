@@ -63,20 +63,10 @@ export const isTyping = (e) => {
   return t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 };
 
-// The page stops scrolling while any modal is open. A count, because two can stack.
+// Marks the page while any modal is open (the app window rests behind it). A count, because
+// two can stack.
 let locks = 0;
 export function lockScroll(on) {
   locks = Math.max(0, locks + (on ? 1 : -1));
   document.documentElement.classList.toggle('locked', locks > 0);
-}
-
-/** Smooth-scrolls to a section and moves keyboard focus there without a second jump. */
-export function goTo(id) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
-  history.replaceState(history.state, '', id === 'top' ? location.pathname + location.search : `#${id}`);
-  const target = el.querySelector('h1, h2') || el;
-  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-  target.focus({ preventScroll: true });
 }

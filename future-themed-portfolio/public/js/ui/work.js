@@ -1,16 +1,22 @@
-// The work section: the projects on a curved carousel, live search, category filters with
-// counts, and a side panel with each project's full sheet.
+// The projects view: the projects on a curved carousel, live search, category filters with
+// counts, and a side panel with each project's full sheet. Each card shows the project's live
+// demo, the same one the car and space sites show; only the cards in sight run theirs, and
+// only while this view is open.
 //
 // The panel has its own address (#work/<id>), so a project can be linked to, opened from a
 // link, and closed with the browser's Back button.
 
-import { $, copyText, esc, lockScroll, pad2, reducedMotion } from './util.js';
-import { toneFor } from './glyph.js';
-import { poster } from './poster.js';
+import { $, copyText, esc, hash, lockScroll, pad2, reducedMotion } from './util.js';
+import { mountVisual } from './visuals.js';
 import { createCarousel } from './carousel.js';
 import { createSlider } from './slider.js';
 import { ICONS } from './icons.js';
 import { toast } from './toast.js';
+
+const TONES = ['cyan', 'violet', 'magenta', 'lime', 'amber'];
+const BY_CATEGORY = { systems: 'cyan', fullstack: 'violet', algo: 'lime', games: 'magenta' };
+/** A category's accent in the sheet: fixed for the known ones, stable for any new one. */
+const toneFor = (cat) => BY_CATEGORY[cat] || TONES[hash(cat) % TONES.length];
 
 export function initWork({ projects, categories }) {
   const catLabel = Object.fromEntries(categories.map((c) => [c.id, c.label]));
@@ -42,7 +48,7 @@ export function initWork({ projects, categories }) {
       (p, i) => `
       <article class="pc" data-i="${i}">
         <a class="pc-link" href="#work/${esc(p.id)}" draggable="false">
-          ${poster(p, i)}
+          <div class="pc-vis vis" inert></div>
           <span class="pc-foot">
             <h3 class="pc-title">${esc(p.title)}</h3>
             <span class="pc-tags"><span>${esc(catShort(p.cat))}</span><span>${esc(p.lang)}</span></span>
@@ -71,6 +77,27 @@ export function initWork({ projects, categories }) {
   }).observe(track);
   document.fonts?.ready.then(fitFeet);
 
+  /* ------------------------------------------------------------ Live demos */
+  // A card's demo is built the first time the card comes into sight, then started and stopped
+  // as it turns in and out of view, as the view opens and closes, and as the tab hides.
+  const demos = new Map();
+  let inSight = [];
+  let active = false;
+  const demoOf = (card) => {
+    if (!demos.has(card)) {
+      const p = projects[Number(card.dataset.i)];
+      demos.set(card, mountVisual(p.visual, card.querySelector('.pc-vis'), { reducedMotion: reducedMotion(), project: p }));
+    }
+    return demos.get(card);
+  };
+  function runDemos() {
+    const on = active && !document.hidden && !drawer.open;
+    const want = new Set(on ? inSight : []);
+    for (const [card, d] of demos) if (!want.has(card)) d.stop();
+    for (const card of want) demoOf(card).start();
+  }
+  document.addEventListener('visibilitychange', runDemos);
+
   const carousel = createCarousel({
     root: $('carousel'),
     track,
@@ -78,6 +105,10 @@ export function initWork({ projects, categories }) {
     next: $('cv-next'),
     dots: $('cv-dots'),
     label: (el, i, n) => `Project ${i + 1} of ${n}: ${projects[Number(el.dataset.i)].title}`,
+    onVisible(list) {
+      inSight = list;
+      runDemos();
+    },
   });
   carousel.onChange((el, i) => {
     const p = projects[Number(el.dataset.i)];
@@ -89,7 +120,8 @@ export function initWork({ projects, categories }) {
   const used = new Set(projects.map((p) => p.cat));
   chips.innerHTML = categories
     .filter((c) => c.id === 'all' || used.has(c.id))
-    .map((c) => `<button type="button" data-cat="${esc(c.id)}" aria-pressed="${c.id === cat}">${esc(c.label)}<span class="count mono">0</span></button>`)
+    // The short name ("Systems" for "Systems and finance") keeps the row to one line.
+    .map((c) => `<button type="button" data-cat="${esc(c.id)}" aria-pressed="${c.id === cat}" title="${esc(c.label)}">${esc(c.label.split(/\s+and\s+/)[0])}<span class="count mono">0</span></button>`)
     .join('');
   const chipSlider = createSlider(chips, { items: 'button', current: () => chips.querySelector('[aria-pressed="true"]') });
 
@@ -160,6 +192,7 @@ export function initWork({ projects, categories }) {
 
   /* ------------------------------------------------------------------ Sheet */
   let current = -1;
+  let sheetDemo = null;
   let pushed = false; // whether opening added a history entry that Back should undo
   let returnTo = null;
 
@@ -182,7 +215,7 @@ export function initWork({ projects, categories }) {
         </div>
       </div>
       <div class="d-content">
-        <div class="d-poster">${poster(p, i)}</div>
+        <div class="d-vis vis"></div>
         <header class="d-head">
           <p class="d-meta mono">${esc(catLabel[p.cat] || '')} · ${esc(p.year)} · ${esc(p.lang)}</p>
           <h2 class="d-title" id="d-title">${esc(p.title)}</h2>
@@ -203,6 +236,9 @@ export function initWork({ projects, categories }) {
         ${projects.length > 1 ? `<button class="d-next" type="button" data-step="1"><span class="mono">Next project</span><b>${esc(next.title)}</b>${ICONS.arrowRight}</button>` : ''}
       </div>`;
     dbody.scrollTop = 0;
+    sheetDemo?.stop();
+    sheetDemo = mountVisual(p.visual, dbody.querySelector('.d-vis'), { reducedMotion: reducedMotion(), project: p });
+    sheetDemo.start();
     if (focusKey) dbody.querySelector(focusKey)?.focus();
   }
 
@@ -219,6 +255,7 @@ export function initWork({ projects, categories }) {
       drawer.showModal();
       lockScroll(true);
       dbody.querySelector('[data-close]').focus();
+      runDemos(); // the cards behind the sheet rest while it is open
     }
     requestAnimationFrame(() => drawer.classList.add('show'));
     const h = `#work/${projects[i].id}`;
@@ -234,9 +271,11 @@ export function initWork({ projects, categories }) {
     if (!drawer.open) return;
     pushed = false;
     drawer.classList.remove('show');
+    sheetDemo?.stop();
     const done = () => {
       drawer.close();
       lockScroll(false);
+      runDemos();
       // The carousel turns to the project last shown, so closing lands where the reader was.
       if (!cards[current].hidden) carousel.show(slotOf(current));
       const back = returnTo && document.contains(returnTo) && returnTo !== document.body ? returnTo : cards[current]?.querySelector('.pc-link');
@@ -298,17 +337,18 @@ export function initWork({ projects, categories }) {
 
   apply();
 
-  // Opened from a shared link: show the work section behind the sheet.
+  // Opened from a shared link (the navbar shows the projects behind it).
   const start = indexOfHash(location.hash);
-  if (start >= 0) {
-    $('work').scrollIntoView({ block: 'start' });
-    open(start, { push: false });
-  }
+  if (start >= 0) open(start, { push: false });
 
   return {
     open: (i) => open(i),
+    /** The view is showing, or not: the demos run only while it is. */
+    setActive(on) {
+      active = on;
+      runDemos();
+    },
     focusSearch() {
-      $('work').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
       input.focus({ preventScroll: true });
     },
   };
