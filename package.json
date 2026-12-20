@@ -1,7 +1,7 @@
 {
   "name": "ashwini-anand-portfolios",
   "version": "1.0.0",
-  "description": "Two themed portfolio sites from one shared content folder, deployed to Firebase Hosting by GitHub Actions",
+  "description": "Three themed portfolio sites from one shared content folder, deployed to Firebase Hosting by GitHub Actions",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,6 +13,7 @@
     "switch": "node scripts/switch.mjs",
     "build": "node scripts/build.mjs",
     "dev:car": "node scripts/sync.mjs && node scripts/serve.mjs car-themed-portfolio/public 5180",
-    "dev:space": "npm --prefix space-themed-portfolio run dev"
+    "dev:space": "npm --prefix space-themed-portfolio run dev",
+    "dev:future": "node scripts/sync.mjs && node scripts/serve.mjs future-themed-portfolio/public 5182"
   }
 }

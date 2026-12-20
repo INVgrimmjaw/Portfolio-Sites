@@ -1,4 +1,4 @@
-# Checks both portfolios and deploys the live one to Firebase Hosting (free Spark plan).
+# Checks every portfolio and deploys the live one to Firebase Hosting (free Spark plan).
 # Which portfolio is live is the "live" value in portfolio.config.json.
 #
 #   Push to main            check, then deploy the live portfolio to the live site
@@ -24,7 +24,7 @@ on:
         description: Which portfolio should be live? A new choice is saved to portfolio.config.json.
         type: choice
         # Keep this list in step with portfolio.config.json; npm run check compares them.
-        options: [keep the current one, car, space]
+        options: [keep the current one, car, space, future]
         default: keep the current one
 
 permissions:
@@ -32,7 +32,7 @@ permissions:
 
 jobs:
   check:
-    name: Check both portfolios
+    name: Check every portfolio
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

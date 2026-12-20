@@ -15,6 +15,13 @@
       "content": "src/data",
       "install": "npm ci",
       "build": "npm run build"
+    },
+    "future": {
+      "title": "Future interface",
+      "folder": "future-themed-portfolio",
+      "content": "public/js/data",
+      "install": "",
+      "build": ""
     }
   }
 }

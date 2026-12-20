@@ -1,12 +1,12 @@
-// The featured projects, shared by both portfolios. Every fact here comes from the project's
+// The featured projects, shared by every portfolio. Every fact here comes from the project's
 // own repository (README, source tree or notebook) on github.com/INVgrimmjaw.
 //
-// Edit this file, not the copies in the sites: `npm run sync` copies it into both sites, and
+// Edit this file, not the copies in the sites: `npm run sync` copies it into every site, and
 // every deploy does the same. `npm run check` (run on every push too) stops a missing field,
 // a repeated id or a broken link from reaching the live site.
 //
 // To add a project, copy this block into `projects` below. The order of the list is the order
-// on both sites, and every project count on the sites follows the length of the list.
+// on every site, and every project count on the sites follows the length of the list.
 //
 //   {
 //     id: 'my-project',           // unique: lowercase letters, digits and dashes
@@ -16,9 +16,10 @@
 //     year: '2027',
 //     lang: 'TypeScript',         // the main language
 //     cat: 'fullstack',           // a category id from `categories`, other than 'all'
-//     visual: 'candles',          // optional. Leave it out and the sites draw a code panel.
-//                                 // Built-in: candles, orderbook, network, chat, mcp, drones,
-//                                 // cube, sonar, compress
+//     visual: 'candles',          // optional, for the car and space sites. Leave it out and
+//                                 // they draw a code panel. Built-in: candles, orderbook,
+//                                 // network, chat, mcp, drones, cube, sonar, compress. The
+//                                 // future site ignores it and draws a glyph from the id.
 //     summary: 'Two or three sentences on what it does.',
 //     metrics: [{ v: '3x', l: 'what the number measures' }],   // three read best
 //     stack: ['TypeScript', 'Node.js'],

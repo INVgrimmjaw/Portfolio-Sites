@@ -1,0 +1,32 @@
+// Line icons on a 24 px grid, stroked with currentColor.
+const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`;
+
+export const ICONS = {
+  github: svg('<path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9c0 5-6 4-12 9"/>'),
+  linkedin: svg('<path d="M4 8h16v12H4zM9 8V5h6v3M4 13h16"/>'),
+  leetcode: svg('<path d="M13 3L6 13h6l-1 8 7-10h-6z"/>'),
+  codeforces: svg('<path d="M5 20V11M12 20V5M19 20v-6"/>'),
+  codolio: svg('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'),
+  devto: svg('<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>'),
+  mail: svg('<path d="M3 6h18v12H3zM3 7l9 6 9-6"/>'),
+  resume: svg('<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>'),
+  arrow: svg('<path d="M7 17L17 7M9 7h8v8"/>'),
+  arrowRight: svg('<path d="M4 12h15M13 6l6 6-6 6"/>'),
+  arrowDown: svg('<path d="M12 4v15M6 13l6 6 6-6"/>'),
+  search: svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
+  sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>'),
+  moon: svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+  menu: svg('<path d="M4 7h16M4 12h16M4 17h10"/>'),
+  close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  chevL: svg('<path d="M15 5l-7 7 7 7"/>'),
+  chevR: svg('<path d="M9 5l7 7-7 7"/>'),
+  copy: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
+  link: svg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+  grid: svg('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),
+  list: svg('<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>'),
+  hash: svg('<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>'),
+  keyboard: svg('<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h0M7 14h10"/>'),
+  spark: svg('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'),
+  theme: svg('<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/>'),
+  top: svg('<path d="M12 20V5M6 11l6-6 6 6M5 3h14"/>'),
+};

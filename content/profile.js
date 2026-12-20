@@ -1,7 +1,7 @@
-// Personal details, links and competitive-programming numbers, shared by both portfolios.
+// Personal details, links and competitive-programming numbers, shared by every portfolio.
 //
-// Edit this file, not the copies in the sites: `npm run sync` copies it into
-// car-themed-portfolio and space-themed-portfolio, and every deploy does the same.
+// Edit this file, not the copies in the sites: `npm run sync` copies it into each site
+// listed in portfolio.config.json, and every deploy does the same.
 //
 // Stats were read from the public profiles on 18 Dec 2026, and Codeforces on 20 Dec 2026.
 // Only the Codeforces ratings refresh live in the browser; the rest are updated by hand.
@@ -36,7 +36,7 @@ export const profile = {
     { id: 'codolio', label: 'Codolio', handle: 'Grimmjaw', url: 'https://codolio.com/profile/Grimmjaw' },
     { id: 'devto', label: 'dev.to', handle: 'ashwini_anand', url: 'https://dev.to/ashwini_anand_0583de1928c' },
   ],
-  resume: 'https://drive.google.com/file/d/1xuacqc1PLLNBbUSX6aMcgRqc-mF4_Jb2/view?usp=drive_link',
+  resume: 'https://drive.google.com/file/d/1hNCda8DuY4ideIZ5s-YuBYX_IyfHu2qX/view?usp=sharing',
 };
 
 export const stats = {
