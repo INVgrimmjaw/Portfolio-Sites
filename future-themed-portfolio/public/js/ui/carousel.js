@@ -1,0 +1,267 @@
+// The project carousel. Cards stand on the inside of a curved wall, as in a cinema: the one
+// in the middle sits furthest back and flat to the viewer, and the ones beside it turn in
+// towards the viewer and grow. Prev and Next, the dashes, a sideways drag or swipe, a
+// sideways trackpad scroll and the arrow keys all move it. A click on a side card brings it
+// to the middle; a click on the middle card opens it.
+//
+// With enough cards to fill the curve the ring has no ends, and the seam stays out of sight.
+// With fewer (a narrow filter), it stops at the first and last card.
+
+import { reducedMotion } from './util.js';
+
+const HIDE = 1.32; // radians: cards turned further than this are not shown
+const FADE = 1.02; // and from here they start to fade
+
+export function createCarousel({ root, track, prev, next, dots, label }) {
+  let items = [];
+  let pos = 0; // the card at the middle, fractional while moving
+  let target = 0;
+  let loop = false;
+  let geo = { cw: 300, R: 700, step: 0.45 };
+  let raf = 0;
+  let lastT = 0;
+  let drag = null;
+  let moved = false;
+  let onCurrent = () => {};
+
+  const n = () => items.length;
+  const wrap = (v) => ((v % n()) + n()) % n();
+  const current = () => (n() ? (loop ? wrap(Math.round(target)) : Math.round(target)) : -1);
+  const pxPerCard = () => geo.cw * 1.07;
+
+  function measure() {
+    const w = root.clientWidth;
+    const cw = w < 700 ? Math.min(w * 0.72, 340) : Math.min(Math.max(w * 0.235, 280), 400);
+    const R = Math.max(w * 0.5, cw * 2.1);
+    geo = { cw, R, step: (cw * 1.07) / R };
+    root.style.setProperty('--cw', `${cw.toFixed(1)}px`);
+    track.style.perspective = `${Math.max(w * 1.2, 1100).toFixed(0)}px`;
+    const wasLoop = loop;
+    loop = n() * geo.step >= 2 * HIDE + geo.step;
+    if (wasLoop !== loop && !loop) pos = target = Math.min(Math.max(Math.round(wrap(target)), 0), n() - 1);
+    render();
+    sync();
+  }
+
+  function offset(i) {
+    let d = i - pos;
+    if (loop) {
+      const m = n();
+      d = ((((d + m / 2) % m) + m) % m) - m / 2;
+    }
+    return d;
+  }
+
+  function render() {
+    const { R, step } = geo;
+    items.forEach((el, i) => {
+      const d = offset(i);
+      const a = d * step;
+      const abs = Math.abs(a);
+      const shown = Math.min(abs, HIDE) * Math.sign(a);
+      const x = R * Math.sin(shown);
+      const z = R * (1 - Math.cos(shown));
+      el.style.transform = `translate3d(${x.toFixed(2)}px,0,${z.toFixed(2)}px) rotateY(${(-shown).toFixed(4)}rad)`;
+      el.style.opacity = abs <= FADE ? '' : Math.max(0, 1 - (abs - FADE) / (HIDE - FADE)).toFixed(3);
+      el.style.zIndex = String(Math.round(abs * 100));
+      el.style.setProperty('--shade', Math.min(0.32, abs * 0.26).toFixed(3));
+      el.classList.toggle('is-off', abs > HIDE - 0.02);
+      el.classList.toggle('is-center', Math.abs(d) < 0.5);
+    });
+  }
+
+  function tick(t) {
+    const dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 1 / 60;
+    lastT = t;
+    pos += (target - pos) * (1 - Math.exp(-dt * 9));
+    if (Math.abs(target - pos) < 0.0006) pos = target;
+    render();
+    if (pos !== target) raf = requestAnimationFrame(tick);
+    else {
+      raf = 0;
+      lastT = 0;
+      if (loop) {
+        const w = Math.floor(target / n()) * n();
+        pos -= w;
+        target -= w;
+      }
+    }
+  }
+  function kick() {
+    if (reducedMotion()) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      pos = target;
+      render();
+    } else if (!raf) raf = requestAnimationFrame(tick);
+    sync();
+  }
+
+  function go(to) {
+    if (!n()) return;
+    target = loop ? to : Math.min(Math.max(to, 0), n() - 1);
+    kick();
+  }
+  /** Bring card i to the middle by the shortest way round. */
+  function show(i) {
+    if (!loop) return go(i);
+    const at = Math.round(target);
+    let d = i - wrap(at);
+    if (d > n() / 2) d -= n();
+    if (d < -n() / 2) d += n();
+    go(at + d);
+  }
+
+  let lastCurrent = -2;
+  function sync() {
+    const c = current();
+    prev.disabled = !loop && c <= 0;
+    next.disabled = !loop && c >= n() - 1;
+    [...dots.children].forEach((b, i) => b.setAttribute('aria-current', String(i === c)));
+    if (c !== lastCurrent) {
+      lastCurrent = c;
+      if (c >= 0) onCurrent(items[c], c);
+    }
+  }
+
+  /* ------------------------------------------------------------------ Input */
+  prev.addEventListener('click', () => go(Math.round(target) - 1));
+  next.addEventListener('click', () => go(Math.round(target) + 1));
+  dots.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) show([...dots.children].indexOf(b));
+  });
+
+  track.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || !n()) return;
+    drag = { x: e.clientX, y: e.clientY, from: pos, id: e.pointerId, active: false, hist: [[e.timeStamp, e.clientX]] };
+    moved = false;
+  });
+  track.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    if (!drag.active) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        drag = null; // an up-and-down move scrolls the page
+        return;
+      }
+      drag.active = true;
+      moved = true;
+      track.setPointerCapture(e.pointerId);
+      root.classList.add('is-dragging');
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    let p = drag.from - dx / pxPerCard();
+    if (!loop) {
+      const lo = 0;
+      const hi = n() - 1;
+      if (p < lo) p = lo - (lo - p) * 0.3; // a little give past the ends
+      if (p > hi) p = hi + (p - hi) * 0.3;
+    }
+    pos = target = p;
+    drag.hist.push([e.timeStamp, e.clientX]);
+    if (drag.hist.length > 6) drag.hist.shift();
+    render();
+    sync();
+  });
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.active) {
+      const [t0, x0] = drag.hist[0];
+      const [t1, x1] = drag.hist.at(-1);
+      const v = t1 > t0 ? ((x1 - x0) / (t1 - t0)) * 1000 : 0; // px per second
+      root.classList.remove('is-dragging');
+      go(Math.round(pos - (v * 0.16) / pxPerCard()));
+    }
+    drag = null;
+  };
+  track.addEventListener('pointerup', end);
+  track.addEventListener('pointercancel', end);
+  // A drag is not a click; a click on a side card only brings it to the middle.
+  track.addEventListener(
+    'click',
+    (e) => {
+      if (moved) {
+        e.preventDefault();
+        e.stopPropagation();
+        moved = false;
+        return;
+      }
+      const card = e.target.closest('.pc');
+      const i = items.indexOf(card);
+      if (i >= 0 && i !== current()) {
+        e.preventDefault();
+        e.stopPropagation();
+        show(i);
+      }
+    },
+    true,
+  );
+  track.addEventListener('dragstart', (e) => e.preventDefault());
+
+  // Sideways trackpad scrolling; an up-and-down wheel still scrolls the page.
+  let wheelTimer = 0;
+  root.addEventListener(
+    'wheel',
+    (e) => {
+      if (!n() || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      cancelAnimationFrame(raf);
+      raf = 0;
+      let p = pos + e.deltaX / pxPerCard();
+      if (!loop) p = Math.min(Math.max(p, -0.3), n() - 0.7);
+      pos = target = p;
+      render();
+      sync();
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => go(Math.round(pos)), 120);
+    },
+    { passive: false },
+  );
+
+  root.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    let to = null;
+    if (e.key === 'ArrowLeft') to = Math.round(target) - 1;
+    else if (e.key === 'ArrowRight') to = Math.round(target) + 1;
+    else if (e.key === 'Home' && !loop) to = 0;
+    else if (e.key === 'End' && !loop) to = n() - 1;
+    if (to === null) return;
+    e.preventDefault();
+    go(to);
+    // Keep the keyboard on the card in the middle.
+    if (track.contains(document.activeElement)) items[current()]?.querySelector('a')?.focus({ preventScroll: true });
+  });
+  // Tabbing onto a card brings it to the middle (a mouse press does not: its click decides).
+  track.addEventListener('focusin', (e) => {
+    const card = e.target.closest('.pc');
+    if (card && e.target.matches(':focus-visible')) show(items.indexOf(card));
+  });
+
+  new ResizeObserver(() => measure()).observe(root);
+
+  return {
+    /** Show these cards, in this order. */
+    set(list) {
+      items.forEach((el) => (el.hidden = true));
+      items = list;
+      items.forEach((el) => (el.hidden = false));
+      dots.innerHTML = items.map((el, i) => `<button type="button" aria-label="${label(el, i, items.length)}"></button>`).join('');
+      cancelAnimationFrame(raf);
+      raf = 0;
+      lastCurrent = -2;
+      loop = n() * geo.step >= 2 * HIDE + geo.step;
+      pos = target = loop ? 0 : Math.floor((n() - 1) / 2);
+      render();
+      sync();
+    },
+    show,
+    onChange(fn) {
+      onCurrent = fn;
+    },
+    refresh: measure,
+  };
+}

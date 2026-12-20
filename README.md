@@ -7,7 +7,7 @@ and GitHub Actions deploys whichever one is live to Firebase Hosting on Google's
 | --- | --- | --- | --- |
 | `car` | [`car-themed-portfolio/`](car-themed-portfolio/README.md) | A studio sports car on a turntable, left navigation panel, projects on a sliding track | None: `public/` deploys as it is |
 | `space` | [`space-themed-portfolio/`](space-themed-portfolio/README.md) | A flight from low Earth orbit to one light-day out | Vite, to `dist/` |
-| `future` | [`future-themed-portfolio/`](future-themed-portfolio/README.md) | A flat interface from the near future: command palette, project sheets, rating chart, night and day themes. No 3D | None: `public/` deploys as it is |
+| `future` | [`future-themed-portfolio/`](future-themed-portfolio/README.md) | An interface from the near future: a Mac-window cover over a canvas sculpture, a curved wall of project posters, command palette, rating chart, night and day themes. No WebGL | None: `public/` deploys as it is |
 
 ## What is where
 
@@ -56,8 +56,8 @@ trouble.
 2. `visual` is optional, and only the car and space sites use it. Leave it out, and they
    show a panel that types out code in the project's language, captioned with its stack.
    To give a project a live visual of its own, add a function to both of those sites'
-   `visuals.js` and to `REGISTRY` there. The future site needs nothing: it draws a glyph
-   generated from the project's id.
+   `visuals.js` and to `REGISTRY` there. The future site needs nothing: it draws a poster
+   from the project's own data.
 3. Run `npm run check`. It names any missing field, repeated id, unknown category or broken
    link by project.
 4. Commit and push. Every site gets the change, and the live one is deployed.

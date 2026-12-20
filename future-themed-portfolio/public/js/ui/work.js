@@ -1,35 +1,33 @@
-// The work section: project cards that switch between a grid and a list, live search, category
-// filters with counts, and a side panel with each project's full sheet.
+// The work section: the projects on a curved carousel, live search, category filters with
+// counts, and a side panel with each project's full sheet.
 //
 // The panel has its own address (#work/<id>), so a project can be linked to, opened from a
-// link, and closed with the browser's Back button. Filtering and switching layouts animate
-// with the View Transitions API where it exists.
+// link, and closed with the browser's Back button.
 
 import { $, copyText, esc, lockScroll, pad2, reducedMotion } from './util.js';
-import { glyph, toneFor } from './glyph.js';
+import { toneFor } from './glyph.js';
+import { poster } from './poster.js';
+import { createCarousel } from './carousel.js';
 import { createSlider } from './slider.js';
 import { ICONS } from './icons.js';
 import { toast } from './toast.js';
 
-const STACK_ON_CARD = 4;
-
-export function initWork({ projects, categories, reveal }) {
+export function initWork({ projects, categories }) {
   const catLabel = Object.fromEntries(categories.map((c) => [c.id, c.label]));
-  const grid = $('projects');
+  // "Systems and finance" shows on a card as "Systems".
+  const catShort = (id) => (catLabel[id] || '').split(/\s+and\s+/)[0];
+  const track = $('cv-track');
   const chips = $('chips');
   const input = $('q');
   const note = $('result-note');
   const empty = $('empty');
-  const seg = $('layout');
+  const showcase = $('showcase');
+  const caption = $('cv-caption');
   const drawer = $('drawer');
   const dbody = $('drawer-body');
 
   let cat = 'all';
   let query = '';
-  let view = 'grid';
-  try {
-    if (localStorage.getItem('view') === 'list') view = 'list';
-  } catch {}
 
   // Everything a search can match, per project.
   const haystack = projects.map((p) =>
@@ -39,26 +37,53 @@ export function initWork({ projects, categories, reveal }) {
   );
 
   /* ------------------------------------------------------------------ Cards */
-  grid.innerHTML = projects
-    .map((p, i) => {
-      const m = p.metrics[0];
-      const more = p.stack.length - STACK_ON_CARD;
-      return `
-      <article class="card rv tone-${toneFor(p.cat)}" data-i="${i}" style="--vtn: card-${esc(p.id)}">
-        <div class="card-glyph" aria-hidden="true">${glyph(p.id)}</div>
-        <div class="card-body">
-          <p class="card-meta mono"><span class="card-num">${pad2(i + 1)}</span><span class="card-cat">${esc(catLabel[p.cat] || '')}</span><span class="card-when">${esc(p.year)} · ${esc(p.lang)}</span></p>
-          <h3 class="card-title"><a class="card-link" href="#work/${esc(p.id)}">${esc(p.title)}</a></h3>
-          <p class="card-kind">${esc(p.kind)}</p>
-          <p class="card-sum">${esc(p.summary)}</p>
-          ${m ? `<p class="card-metric"><b>${esc(m.v)}</b><span>${esc(m.l)}</span></p>` : ''}
-          <ul class="card-stack" aria-label="Built with">${p.stack.slice(0, STACK_ON_CARD).map((s) => `<li>${esc(s)}</li>`).join('')}${more > 0 ? `<li class="more">+${more}</li>` : ''}</ul>
-        </div>
-        <span class="card-go" aria-hidden="true">${ICONS.arrowRight}</span>
-      </article>`;
-    })
+  track.innerHTML = projects
+    .map(
+      (p, i) => `
+      <article class="pc" data-i="${i}">
+        <a class="pc-link" href="#work/${esc(p.id)}" draggable="false">
+          ${poster(p, i)}
+          <span class="pc-foot">
+            <h3 class="pc-title">${esc(p.title)}</h3>
+            <span class="pc-tags"><span>${esc(catShort(p.cat))}</span><span>${esc(p.lang)}</span></span>
+          </span>
+        </a>
+      </article>`,
+    )
     .join('');
-  const cards = [...grid.querySelectorAll('.card')];
+  const cards = [...track.querySelectorAll('.pc')];
+
+  // A card whose name does not fit beside both tags drops the second one, so the name reads in
+  // full. Measured, not guessed, because the cards change width with the screen.
+  function fitFeet() {
+    const live = cards.filter((c) => !c.hidden);
+    for (const c of live) c.classList.remove('tag-1');
+    const long = live.filter((c) => {
+      const t = c.querySelector('.pc-title');
+      return t.scrollWidth > t.clientWidth + 1;
+    });
+    for (const c of long) c.classList.add('tag-1');
+  }
+  let fitQueued = 0;
+  new ResizeObserver(() => {
+    cancelAnimationFrame(fitQueued);
+    fitQueued = requestAnimationFrame(fitFeet);
+  }).observe(track);
+  document.fonts?.ready.then(fitFeet);
+
+  const carousel = createCarousel({
+    root: $('carousel'),
+    track,
+    prev: $('cv-prev'),
+    next: $('cv-next'),
+    dots: $('cv-dots'),
+    label: (el, i, n) => `Project ${i + 1} of ${n}: ${projects[Number(el.dataset.i)].title}`,
+  });
+  carousel.onChange((el, i) => {
+    const p = projects[Number(el.dataset.i)];
+    caption.innerHTML = `<b>${esc(p.title)}</b><span>${esc(p.kind)}</span><span class="mono">${esc(p.year)} · ${esc(p.lang)}</span>`;
+    for (const c of cards) c.querySelector('.pc-link').setAttribute('aria-label', `${projects[Number(c.dataset.i)].title}${c === el ? ', open the project' : ', bring to the middle'}`);
+  });
 
   /* ---------------------------------------------------------------- Filters */
   const used = new Set(projects.map((p) => p.cat));
@@ -68,11 +93,6 @@ export function initWork({ projects, categories, reveal }) {
     .join('');
   const chipSlider = createSlider(chips, { items: 'button', current: () => chips.querySelector('[aria-pressed="true"]') });
 
-  seg.innerHTML = ['grid', 'list']
-    .map((v) => `<button type="button" data-view="${v}" aria-pressed="${v === view}" title="${v === 'grid' ? 'Grid' : 'List'} layout">${ICONS[v]}<span>${v === 'grid' ? 'Grid' : 'List'}</span></button>`)
-    .join('');
-  const segSlider = createSlider(seg, { items: 'button', current: () => seg.querySelector('[aria-pressed="true"]') });
-
   function matches(i) {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     return words.every((w) => haystack[i].includes(w));
@@ -80,22 +100,12 @@ export function initWork({ projects, categories, reveal }) {
 
   function apply() {
     const counts = { all: 0 };
-    let shown = 0;
-    let first = true;
+    const shown = [];
     projects.forEach((p, i) => {
-      const hit = matches(i);
-      if (hit) {
-        counts.all++;
-        counts[p.cat] = (counts[p.cat] || 0) + 1;
-      }
-      const visible = hit && (cat === 'all' || p.cat === cat);
-      cards[i].hidden = !visible;
-      // The first card leads, wider, when the whole list is on show as a grid.
-      cards[i].classList.toggle('lead', visible && first && view === 'grid' && cat === 'all' && !query);
-      if (visible) {
-        shown++;
-        first = false;
-      }
+      if (!matches(i)) return;
+      counts.all++;
+      counts[p.cat] = (counts[p.cat] || 0) + 1;
+      if (cat === 'all' || p.cat === cat) shown.push(cards[i]);
     });
     for (const b of chips.querySelectorAll('button')) {
       const n = counts[b.dataset.cat] || 0;
@@ -103,24 +113,16 @@ export function initWork({ projects, categories, reveal }) {
       b.classList.toggle('zero', n === 0);
       b.setAttribute('aria-pressed', String(b.dataset.cat === cat));
     }
-    grid.dataset.view = view;
-    for (const b of seg.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
     const filtered = query || cat !== 'all';
-    note.textContent = filtered ? `Showing ${shown} of ${projects.length} projects` : `${projects.length} projects`;
-    empty.hidden = shown > 0;
-    if (!shown) $('empty-q').textContent = query ? `“${query}”` : 'this filter';
+    note.textContent = filtered ? `Showing ${shown.length} of ${projects.length} projects` : `${projects.length} projects`;
+    empty.hidden = shown.length > 0;
+    showcase.hidden = shown.length === 0;
+    if (!shown.length) $('empty-q').textContent = query ? `“${query}”` : 'this filter';
+    else {
+      carousel.set(shown);
+      fitFeet();
+    }
     chipSlider.update();
-    segSlider.update();
-    reveal.observe(grid);
-  }
-
-  // Cards glide to their new places. They take part only while it runs, so the theme wipe
-  // still covers the whole page as one picture.
-  function animated(change) {
-    if (!document.startViewTransition || reducedMotion()) return change();
-    grid.classList.add('vt');
-    const t = document.startViewTransition(change);
-    t.finished.finally(() => grid.classList.remove('vt'));
   }
 
   chips.addEventListener('click', (e) => {
@@ -131,24 +133,8 @@ export function initWork({ projects, categories, reveal }) {
       const left = b.offsetLeft - (chips.clientWidth - b.offsetWidth) / 2;
       chips.scrollTo({ left: Math.max(0, left), behavior: reducedMotion() ? 'auto' : 'smooth' });
     }
-    animated(() => {
-      cat = b.dataset.cat;
-      apply();
-    });
-  });
-  function setView(v) {
-    if (v === view) return;
-    animated(() => {
-      view = v;
-      apply();
-    });
-    try {
-      localStorage.setItem('view', v);
-    } catch {}
-  }
-  seg.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (b) setView(b.dataset.view);
+    cat = b.dataset.cat;
+    apply();
   });
   input.addEventListener('input', () => {
     query = input.value.trim();
@@ -169,14 +155,8 @@ export function initWork({ projects, categories, reveal }) {
     apply();
     input.focus();
   });
-  document.fonts?.ready.then(() => {
-    chipSlider.refresh();
-    segSlider.refresh();
-  });
-  addEventListener('resize', () => {
-    chipSlider.refresh();
-    segSlider.refresh();
-  });
+  document.fonts?.ready.then(() => chipSlider.refresh());
+  addEventListener('resize', () => chipSlider.refresh());
 
   /* ------------------------------------------------------------------ Sheet */
   let current = -1;
@@ -202,13 +182,11 @@ export function initWork({ projects, categories, reveal }) {
         </div>
       </div>
       <div class="d-content">
-        <header class="d-hero">
-          <div class="d-glyph" aria-hidden="true">${glyph(p.id)}</div>
-          <div class="d-head">
-            <p class="d-meta mono">${esc(catLabel[p.cat] || '')} · ${esc(p.year)} · ${esc(p.lang)}</p>
-            <h2 class="d-title" id="d-title">${esc(p.title)}</h2>
-            <p class="d-kind">${esc(p.kind)}</p>
-          </div>
+        <div class="d-poster">${poster(p, i)}</div>
+        <header class="d-head">
+          <p class="d-meta mono">${esc(catLabel[p.cat] || '')} · ${esc(p.year)} · ${esc(p.lang)}</p>
+          <h2 class="d-title" id="d-title">${esc(p.title)}</h2>
+          <p class="d-kind">${esc(p.kind)}</p>
         </header>
         <p class="d-sum">${esc(p.summary)}</p>
         ${p.metrics.length ? `<ul class="d-metrics">${p.metrics.map((m) => `<li><b>${esc(m.v)}</b><span>${esc(m.l)}</span></li>`).join('')}</ul>` : ''}
@@ -259,14 +237,16 @@ export function initWork({ projects, categories, reveal }) {
     const done = () => {
       drawer.close();
       lockScroll(false);
-      const card = cards[current];
-      const back = returnTo && document.contains(returnTo) && returnTo !== document.body ? returnTo : card?.querySelector('.card-link');
+      // The carousel turns to the project last shown, so closing lands where the reader was.
+      if (!cards[current].hidden) carousel.show(slotOf(current));
+      const back = returnTo && document.contains(returnTo) && returnTo !== document.body ? returnTo : cards[current]?.querySelector('.pc-link');
       back?.focus({ preventScroll: true });
       returnTo = null;
     };
     if (reducedMotion()) done();
     else hideTimer = setTimeout(done, 340);
   }
+  const slotOf = (i) => [...track.querySelectorAll('.pc:not([hidden])')].indexOf(cards[i]);
 
   function close() {
     if (pushed) history.back(); // popstate below finishes the close
@@ -301,7 +281,7 @@ export function initWork({ projects, categories, reveal }) {
     else if (e.key === 'ArrowRight') step(1, '[data-step="1"]:not(.d-next)');
   });
 
-  // Any link to #work/<id> on the page (cards, the hero, the command palette) opens the sheet.
+  // Any link to #work/<id> on the page (cards, the cover, the command palette) opens the sheet.
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#work/"]');
     if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -327,7 +307,6 @@ export function initWork({ projects, categories, reveal }) {
 
   return {
     open: (i) => open(i),
-    setView,
     focusSearch() {
       $('work').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
       input.focus({ preventScroll: true });

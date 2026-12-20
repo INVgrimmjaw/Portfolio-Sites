@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#05060c">
   <meta property="og:title" content="Ashwini Anand · Software engineer">
-  <meta property="og:description" content="A portfolio from the near future: projects, problem-solving telemetry and a command palette, in plain HTML, CSS and JavaScript.">
+  <meta property="og:description" content="A portfolio from the near future: projects on a curved wall, problem-solving telemetry and a command palette, in plain HTML, CSS and JavaScript.">
   <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +33,8 @@
   <a class="skip" href="#main">Skip to content</a>
   <div class="backdrop" aria-hidden="true"><div class="mesh"></div><div class="grid-lines"></div></div>
 
-  <header class="bar" id="bar">
+  <!-- The site bar. It stays out of sight while the cover's own window bar is on screen. -->
+  <header class="bar away" id="bar">
     <div class="bar-inner">
       <a class="brand" href="#top" aria-label="Ashwini Anand, back to the top">
         <span class="brand-mark" aria-hidden="true">
@@ -48,45 +49,76 @@
         <a href="#contact" data-sec="contact">Contact</a>
       </nav>
       <div class="bar-tools">
-        <button class="search-btn" type="button" id="open-palette" aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog">
+        <button class="search-btn" type="button" data-open-palette aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog">
           <span data-icon="search"></span><span class="search-txt">Search</span><kbd><span data-mod>Ctrl</span>K</kbd>
         </button>
-        <button class="icon-btn theme-btn" type="button" id="theme-toggle" aria-label="Switch theme">
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="Switch theme">
           <span class="i-sun" data-icon="sun"></span><span class="i-moon" data-icon="moon"></span>
         </button>
         <a class="btn btn-small bar-resume" data-resume href="#" target="_blank" rel="noopener">Résumé</a>
-        <button class="icon-btn menu-btn" type="button" id="menu-btn" aria-label="Open the menu" aria-haspopup="dialog" aria-expanded="false" data-icon="menu"></button>
+        <button class="icon-btn menu-btn" type="button" data-open-menu aria-label="Open the menu" aria-haspopup="dialog" aria-expanded="false" data-icon="menu"></button>
       </div>
     </div>
     <div class="progress" aria-hidden="true"><span id="progress"></span></div>
   </header>
 
   <main id="main">
-    <!-- Hero -->
-    <section class="hero" id="top" aria-labelledby="hero-name">
-      <div class="hero-main">
-        <p class="kicker mono rv"><span class="pulse" aria-hidden="true"></span><span id="hero-open">Open to new work</span></p>
-        <h1 class="name" id="hero-name"><span class="holo" id="hero-first">Ashwini</span> <span id="hero-last">Anand</span></h1>
-        <p class="role mono" id="hero-role"><span aria-hidden="true">Software engineer · IIT Roorkee</span></p>
-        <p class="intro rv" id="hero-intro"></p>
-        <div class="cta rv">
-          <a class="btn btn-primary" href="#work">Explore the work<span data-icon="arrowRight"></span></a>
-          <a class="btn" data-resume href="#" target="_blank" rel="noopener">Résumé<span data-icon="arrow"></span></a>
-          <button class="btn btn-ghost" type="button" data-copy-email><span data-icon="copy"></span>Copy email</button>
+    <!-- Cover: a violet sculpture with the portfolio's window in front of it -->
+    <section class="cover" id="top" aria-labelledby="cover-title">
+      <div class="cover-stage">
+        <canvas class="sculpture" id="sculpture" aria-hidden="true"></canvas>
+
+        <div class="mac">
+          <div class="mac-bar">
+            <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <p class="mac-title"><span class="mac-app" aria-hidden="true"></span>Ashwini Anand — Portfolio</p>
+            <div class="mac-tools">
+              <button class="mac-search" type="button" data-open-palette aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog">
+                <span data-icon="search"></span><span class="mac-search-txt">Search</span><kbd><span data-mod>Ctrl</span>K</kbd>
+              </button>
+              <button class="mac-icon theme-btn" type="button" data-theme-toggle aria-label="Switch theme">
+                <span class="i-sun" data-icon="sun"></span><span class="i-moon" data-icon="moon"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mac-body">
+            <div class="orb" aria-hidden="true"></div>
+            <header class="app-nav" id="app-nav">
+              <a class="app-logo" href="#top">ashwini<span>anand</span></a>
+              <nav class="app-links" aria-label="Sections">
+                <a href="#profile">Profile</a>
+                <a href="#work">Work</a>
+                <a href="#telemetry">Telemetry</a>
+                <a href="#contact">Contact</a>
+              </nav>
+              <a class="app-cta" data-resume href="#" target="_blank" rel="noopener">Résumé<span data-icon="arrow"></span></a>
+              <button class="mac-icon app-menu" type="button" data-open-menu aria-label="Open the menu" aria-haspopup="dialog" aria-expanded="false" data-icon="menu"></button>
+            </header>
+
+            <div class="app-hero">
+              <div class="app-copy">
+                <p class="app-badges"><span class="badge badge-fill" id="badge-role">Software engineer</span><span class="badge" id="badge-school">IIT Roorkee</span></p>
+                <h1 class="app-h1" id="cover-title"><span class="app-name" id="app-name">Ashwini Anand</span><span class="app-tagline">Engineering the future, from C++ hot paths to the browser.</span></h1>
+                <p class="app-intro" id="hero-intro"></p>
+                <div class="app-actions">
+                  <a class="app-btn app-btn-fill" href="#work">Explore the work<span data-icon="arrowRight"></span></a>
+                  <a class="app-btn" data-resume href="#" target="_blank" rel="noopener">View résumé<span data-icon="arrow"></span></a>
+                </div>
+              </div>
+              <a class="orb-chip" id="orb-chip" href="#work"><span id="orb-text">Projects</span><small class="mono" id="orb-tag"></small></a>
+            </div>
+
+            <ul class="app-logos" id="app-logos" aria-label="Tools I build with"></ul>
+          </div>
+
+          <div class="mac-status mono">
+            <span class="status-left"><span class="dot-live" aria-hidden="true"></span><span id="hero-open">Open to new work</span></span>
+            <span class="status-right" id="status-stats"></span>
+            <span class="status-clock" id="clock" title="Local time in India"></span>
+          </div>
         </div>
-        <p class="hint mono rv">Press <kbd data-mod>Ctrl</kbd> <kbd>K</kbd> to jump anywhere · <kbd>?</kbd> for shortcuts</p>
       </div>
-
-      <aside class="panel hud hero-panel rv" aria-label="At a glance">
-        <div class="panel-head mono"><span><span class="dot-live" aria-hidden="true"></span>Status</span><span id="clock" title="Local time in India"></span></div>
-        <dl class="glance" id="glance"></dl>
-        <div class="latest">
-          <p class="label mono">Latest builds</p>
-          <ul id="latest"></ul>
-        </div>
-      </aside>
-
-      <a class="scroll-cue mono" href="#profile"><span>Scroll</span><span data-icon="arrowDown"></span></a>
     </section>
 
     <!-- Profile -->
@@ -107,28 +139,43 @@
     </section>
 
     <!-- Work -->
-    <section class="section" id="work" aria-labelledby="work-h">
-      <header class="sec-head rv">
-        <p class="sec-num mono">02 <span>/ Work</span></p>
-        <h2 id="work-h"><span data-project-count>Nine</span> builds, end to end.</h2>
-        <p class="sec-lede">Search, filter, or open any project for its full sheet. Every fact comes from the project’s own repository.</p>
-      </header>
-      <div class="work-tools rv">
-        <label class="search">
-          <span data-icon="search"></span>
-          <span class="sr-only">Search the projects</span>
-          <input id="q" type="search" placeholder="Search by name or stack" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" aria-describedby="result-note">
-          <kbd aria-hidden="true">/</kbd>
-        </label>
-        <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
-        <div class="seg" id="layout" role="group" aria-label="Layout"></div>
+    <section class="section section-wide" id="work" aria-labelledby="work-h">
+      <div class="wrap">
+        <header class="sec-head rv">
+          <p class="sec-num mono">02 <span>/ Work</span></p>
+          <h2 id="work-h"><span data-project-count>Nine</span> builds, end to end.</h2>
+          <p class="sec-lede">Drag, swipe or use the arrows to turn the wall. Click a project in the middle for its full sheet; every fact comes from the project’s own repository.</p>
+        </header>
+        <div class="work-tools rv">
+          <label class="search">
+            <span data-icon="search"></span>
+            <span class="sr-only">Search the projects</span>
+            <input id="q" type="search" placeholder="Search by name or stack" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" aria-describedby="result-note">
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+        </div>
+        <p class="result-note mono" id="result-note" aria-live="polite"></p>
       </div>
-      <p class="result-note mono" id="result-note" aria-live="polite"></p>
-      <div class="projects" id="projects" data-view="grid"></div>
-      <div class="empty panel" id="empty" hidden>
-        <p class="empty-title">No projects match <span id="empty-q"></span>.</p>
-        <p>Try a language, a tool or a category, such as C++, Kubernetes or games.</p>
-        <button class="btn" type="button" id="empty-reset">Clear the search and filters</button>
+
+      <div class="showcase rv" id="showcase">
+        <div class="cv" id="carousel" role="region" aria-roledescription="carousel" aria-label="Projects" tabindex="0">
+          <div class="cv-track" id="cv-track"></div>
+        </div>
+        <p class="cv-caption" id="cv-caption" aria-live="polite"></p>
+        <div class="cv-ctrl">
+          <button class="cv-btn cv-prev" type="button" id="cv-prev" aria-controls="carousel">Prev</button>
+          <div class="cv-dots" id="cv-dots" role="group" aria-label="Choose a project"></div>
+          <button class="cv-btn cv-next" type="button" id="cv-next" aria-controls="carousel">Next</button>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="empty panel" id="empty" hidden>
+          <p class="empty-title">No projects match <span id="empty-q"></span>.</p>
+          <p>Try a language, a tool or a category, such as C++, Kubernetes or games.</p>
+          <button class="btn" type="button" id="empty-reset">Clear the search and filters</button>
+        </div>
       </div>
     </section>
 
@@ -186,7 +233,7 @@
   <footer class="foot">
     <div class="foot-inner">
       <p>© <span id="year">2026</span> Ashwini Anand</p>
-      <p class="mono foot-mid">Plain HTML, CSS and JavaScript · no 3D</p>
+      <p class="mono foot-mid">Plain HTML, CSS and JavaScript · no libraries</p>
       <a class="foot-top" href="#top"><span data-icon="top"></span>Back to the top</a>
     </div>
   </footer>
@@ -224,7 +271,7 @@
     </nav>
     <div class="menu-tools">
       <button class="btn" type="button" data-menu-search><span data-icon="search"></span>Search</button>
-      <button class="btn theme-btn" type="button" id="menu-theme" aria-label="Switch theme"><span class="i-sun" data-icon="sun"></span><span class="i-moon" data-icon="moon"></span>Theme</button>
+      <button class="btn theme-btn" type="button" data-theme-toggle aria-label="Switch theme"><span class="i-sun" data-icon="sun"></span><span class="i-moon" data-icon="moon"></span>Theme</button>
       <a class="btn btn-primary" data-resume href="#" target="_blank" rel="noopener">Résumé<span data-icon="arrow"></span></a>
     </div>
   </dialog>
@@ -239,6 +286,7 @@
       <div><dt><kbd data-mod>Ctrl</kbd><kbd>K</kbd></dt><dd>Search and jump anywhere</dd></div>
       <div><dt><kbd>/</kbd></dt><dd>Search the projects</dd></div>
       <div><dt><kbd>T</kbd></dt><dd>Switch day or night theme</dd></div>
+      <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Turn the project wall, when it has focus</dd></div>
       <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Previous or next project, in a project sheet</dd></div>
       <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Step through rounds, on the focused chart</dd></div>
       <div><dt><kbd>Esc</kbd></dt><dd>Close whatever is open</dd></div>

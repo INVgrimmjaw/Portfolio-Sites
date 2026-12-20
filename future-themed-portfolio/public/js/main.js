@@ -1,17 +1,18 @@
-// Builds the page from the shared content and wires up the interface. No 3D and no framework:
-// plain modules, the platform's <dialog>, View Transitions and IntersectionObserver.
+// Builds the page from the shared content and wires up the interface. No framework and no
+// libraries: plain modules, the platform's <dialog>, View Transitions and IntersectionObserver.
 
 import { profile, stats, cfHistory, cfOtherHistory, lcHistory } from './data/profile.js';
 import { projects, categories } from './data/projects.js';
-import { $, copyText, countWord, esc, goTo, isMac, isTyping, lockScroll } from './ui/util.js';
+import { $, copyText, countWord, esc, fmt, goTo, isMac, isTyping, lockScroll, reducedMotion } from './ui/util.js';
 import { ICONS } from './ui/icons.js';
 import { toast } from './ui/toast.js';
 import { initTheme } from './ui/theme.js';
-import { initReveal, decode, numHTML, initCounters } from './ui/motion.js';
+import { initReveal } from './ui/motion.js';
 import { initNav } from './ui/nav.js';
 import { initWork } from './ui/work.js';
 import { initTelemetry } from './ui/telemetry.js';
 import { initPalette } from './ui/palette.js';
+import { initSculpture } from './ui/sculpture.js';
 
 const reveal = initReveal();
 const catLabel = Object.fromEntries(categories.map((c) => [c.id, c.label]));
@@ -31,31 +32,56 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-copy-email]')) copyEmail();
 });
 
-/* -------------------------------------------------------------------- Hero */
-$('hero-first').textContent = profile.first;
-$('hero-last').textContent = profile.last;
-const role = `${profile.role} · ${profile.school}`;
-$('hero-role').setAttribute('aria-label', role);
-decode($('hero-role').firstElementChild, role);
+/* ------------------------------------------------------------------- Cover */
+initSculpture($('sculpture'));
+$('app-name').textContent = `${profile.first} ${profile.last}`;
+$('badge-role').textContent = profile.role;
+$('badge-school').textContent = profile.school;
 $('hero-intro').textContent = profile.intro;
 const openTo = profile.facts.find((f) => /open to/i.test(f.k));
 if (openTo) $('hero-open').textContent = `Open to ${openTo.v.charAt(0).toLowerCase()}${openTo.v.slice(1)}`;
-else $('hero-open').closest('.kicker').hidden = true;
 
-const cfRank = stats.codeforces.rank;
-$('glance').innerHTML = [
-  [stats.totalSolved, 'problems solved', 'across LeetCode, Codeforces and CodeChef', false],
-  [stats.codeforces.rating, `Codeforces, ${cfRank}`, `best of ${stats.codeforces.accounts?.length || 1} accounts`, true],
-  [stats.leetcode.rating, 'LeetCode rating', `top ${stats.leetcode.topPct}% in contests`, true],
-  [projects.length, 'projects', 'from C++ engines to games', true],
+// The status bar along the window's foot.
+const cf = stats.codeforces;
+$('status-stats').innerHTML = [
+  `<b>${fmt(stats.totalSolved)}</b> solved`,
+  `Codeforces <b>${esc(cf.rank)} ${cf.rating}</b>`,
+  `LeetCode <b>${stats.leetcode.rating}</b>`,
+  `<b>${projects.length}</b> projects`,
 ]
-  .map(([v, k, sub, plain]) => `<div class="glance-row"><dt>${esc(k)}<small>${esc(sub)}</small></dt><dd>${numHTML(v, { plain })}</dd></div>`)
+  .map((x) => `<span>${x}</span>`)
   .join('');
-initCounters($('glance'));
-$('latest').innerHTML = projects
-  .slice(0, 3)
-  .map((p) => `<li><a href="#work/${esc(p.id)}"><span class="mono">${esc(p.lang)}</span><b>${esc(p.title)}</b>${ICONS.arrowRight}</a></li>`)
+
+// The tools strip, set like a row of client logos, each in its own type style.
+const LOGOS = ['C++20', 'TypeScript', 'Python', 'React', 'FastAPI', 'PostgreSQL', 'Kafka', 'Docker', 'Kubernetes', 'Unity'];
+const stack = new Set([...profile.stackA, ...profile.stackB]);
+$('app-logos').innerHTML = LOGOS.filter((l) => stack.has(l))
+  .map((l, i) => `<li class="lg-${i % 5}">${esc(l)}</li>`)
   .join('');
+
+// The glass chip on the orb names one project after another; it links to the one it shows.
+const chip = $('orb-chip');
+let chipAt = 0;
+let chipHeld = false;
+const showChip = () => {
+  const p = projects[chipAt % projects.length];
+  chip.href = `#work/${p.id}`;
+  $('orb-text').textContent = p.title;
+  $('orb-tag').textContent = p.lang;
+  chip.setAttribute('aria-label', `Open ${p.title}`);
+};
+showChip();
+for (const ev of ['pointerenter', 'focusin']) chip.addEventListener(ev, () => (chipHeld = true));
+for (const ev of ['pointerleave', 'focusout']) chip.addEventListener(ev, () => (chipHeld = false));
+setInterval(() => {
+  if (chipHeld || reducedMotion() || document.hidden) return;
+  chip.classList.add('swap');
+  setTimeout(() => {
+    chipAt++;
+    showChip();
+    chip.classList.remove('swap');
+  }, 260);
+}, 3200);
 
 // Ashwini's local time, so a visitor knows when a reply is likely.
 const clock = $('clock');
@@ -75,7 +101,7 @@ marquee('skills-a', profile.stackA);
 marquee('skills-b', profile.stackB);
 
 /* -------------------------------------------------------------- Work, data */
-const work = initWork({ projects, categories, reveal });
+const work = initWork({ projects, categories });
 initTelemetry({ stats, cfHistory, cfOtherHistory, lcHistory, lcHandle: linkFor('leetcode')?.handle });
 
 /* ----------------------------------------------------------------- Contact */
@@ -94,7 +120,7 @@ $('links').innerHTML = profile.links
 $('year').textContent = new Date().getFullYear();
 
 /* --------------------------------------------------- Theme, palette, nav */
-const theme = initTheme({ buttons: [$('theme-toggle'), $('menu-theme')] });
+const theme = initTheme({ buttons: [...document.querySelectorAll('[data-theme-toggle]')] });
 const keys = $('keys');
 const openKeys = () => {
   keys.showModal();
@@ -127,14 +153,12 @@ const palette = initPalette({
     { group: 'Actions', label: 'Copy email address', hint: profile.email, icon: 'copy', keywords: 'contact mail', run: copyEmail },
     { group: 'Actions', label: 'Open résumé', icon: 'resume', keywords: 'resume cv', run: () => window.open(profile.resume, '_blank', 'noopener') },
     { group: 'Actions', label: 'Switch day or night theme', icon: 'theme', keywords: 'light dark mode colour color', run: () => theme.toggle() },
-    { group: 'Actions', label: 'Show projects as a grid', icon: 'grid', keywords: 'layout view cards', run: () => (work.setView('grid'), goTo('work')) },
-    { group: 'Actions', label: 'Show projects as a list', icon: 'list', keywords: 'layout view rows', run: () => (work.setView('list'), goTo('work')) },
     { group: 'Actions', label: 'Search the projects', icon: 'search', keywords: 'find filter', run: () => work.focusSearch() },
     { group: 'Actions', label: 'Keyboard shortcuts', icon: 'keyboard', keywords: 'help keys', run: openKeys },
     ...profile.links.map((l) => ({ group: 'Links', label: l.label, hint: l.handle, icon: l.id, keywords: 'profile open', run: () => window.open(l.url, '_blank', 'noopener') })),
   ],
 });
-$('open-palette').addEventListener('click', () => palette.open());
+for (const b of document.querySelectorAll('[data-open-palette]')) b.addEventListener('click', () => palette.open());
 initNav({ onSearch: () => palette.open() });
 
 /* --------------------------------------------------------------- Shortcuts */

@@ -1,6 +1,7 @@
 // The top bar: a reading-progress line, scroll-spy that marks the section in view, a sliding
 // highlight on the links (it follows the pointer before any click, as on Codeforces), and the
-// menu sheet that replaces the links on narrow screens.
+// menu sheet that replaces the links on narrow screens. While the cover's window, with its
+// own bar, is on screen, the site bar stays tucked away above the page.
 
 import { $, lockScroll } from './util.js';
 import { createSlider } from './slider.js';
@@ -10,6 +11,7 @@ export function initNav({ onSearch } = {}) {
   const nav = $('nav');
   const progress = $('progress');
   const links = [...nav.querySelectorAll('a')];
+  const coverNav = $('app-nav');
   const sections = links.map((a) => document.getElementById(a.dataset.sec));
   let current = null;
   const slider = createSlider(nav, { items: 'a', current: () => current });
@@ -31,6 +33,7 @@ export function initNav({ onSearch } = {}) {
     const max = doc.scrollHeight - innerHeight;
     progress.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
     bar.classList.toggle('scrolled', scrollY > 8);
+    bar.classList.toggle('away', !!coverNav && coverNav.getBoundingClientRect().bottom > 0);
   }
 
   let queued = false;
@@ -52,11 +55,13 @@ export function initNav({ onSearch } = {}) {
 
   /* ------------------------------------------------------------- Menu */
   const menu = $('menu');
-  const menuBtn = $('menu-btn');
-  const openMenu = () => {
+  const openers = [...document.querySelectorAll('[data-open-menu]')];
+  let opener = null;
+  const openMenu = (btn) => {
+    opener = btn;
     menu.showModal();
     lockScroll(true);
-    menuBtn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-expanded', 'true');
     requestAnimationFrame(() => menu.classList.add('show'));
   };
   const closeMenu = () => {
@@ -64,18 +69,18 @@ export function initNav({ onSearch } = {}) {
     menu.classList.remove('show');
     menu.close();
     lockScroll(false);
-    menuBtn.setAttribute('aria-expanded', 'false');
+    opener?.setAttribute('aria-expanded', 'false');
   };
-  menuBtn.addEventListener('click', openMenu);
+  for (const b of openers) b.addEventListener('click', () => openMenu(b));
   menu.addEventListener('cancel', (e) => {
     e.preventDefault();
     closeMenu();
-    menuBtn.focus();
+    opener?.focus();
   });
   menu.addEventListener('click', (e) => {
     if (e.target === menu || e.target.closest('[data-menu-close]')) {
       closeMenu();
-      menuBtn.focus();
+      opener?.focus();
       return;
     }
     if (e.target.closest('a[href^="#"]')) closeMenu(); // the link then scrolls as usual

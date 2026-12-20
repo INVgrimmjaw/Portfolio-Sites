@@ -1,6 +1,6 @@
 # Credits
 
-The code, icons, glyphs and favicon were written for this site. It uses no third-party
+The code, icons, posters, the ring sculpture and the favicon were written for this site. It uses no third-party
 code.
 
 ## Fonts
