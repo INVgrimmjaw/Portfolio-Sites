@@ -77,8 +77,8 @@ jobs:
         run: |
           node scripts/switch.mjs "$PORTFOLIO"
           if ! git diff --quiet -- portfolio.config.json; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git config user.name 'INVgrimmjaw'
+            git config user.email 'anandashwin1201@gmail.com'
             git commit -m "Make the $PORTFOLIO portfolio live" -- portfolio.config.json
             git push
           fi
