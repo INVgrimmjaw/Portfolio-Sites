@@ -2,7 +2,9 @@
 
 A portfolio styled as an interface from the near future, on one screen that never scrolls.
 A dark violet stage fills the whole window, with a twisted ring sculpture turning in it, and
-in front of it the portfolio is a glass app window. The navbar at its top swaps the views
+in front of it the portfolio is an app window of clear, lustrous glass: the sculpture shows
+through it, a bright rim catches the light along its edges, and now and then a slow glint
+slides across it. The navbar at its top swaps the views
 in place: Home, Profile, Projects, Telemetry and Contact. There is no WebGL and no
 three.js: the sculpture is drawn on a 2D canvas and the project wall is CSS perspective.
 
@@ -33,8 +35,9 @@ three.js: the sculpture is drawn on a 2D canvas and the project wall is CSS pers
   account. The chart can be read with the pointer or, once focused, with the arrow keys;
   screen readers hear each round. The Codeforces ratings refresh from the public API when
   the page loads.
-- **Night and day themes.** Night is the default dark violet; day is a lighter stage with
-  a white glass window. The page follows the system setting until the visitor picks one
+- **Night and day themes.** At night the window is clear, lightly smoked glass with darker
+  glass cards, so text stays readable over the sculpture; by day it is frosted white glass
+  over a lighter stage. The page follows the system setting until the visitor picks one
   with the theme button or the `T` key. The new theme spreads out in a circle from the
   button, and the choice is remembered.
 - **Command palette.** `Ctrl K` (or `⌘ K` on a Mac) opens one search box for the views,

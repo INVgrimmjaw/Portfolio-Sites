@@ -58,20 +58,29 @@ html[data-theme='night'] {
     radial-gradient(55% 60% at 72% 40%, rgba(92, 70, 255, 0.5), rgba(92, 70, 255, 0) 70%),
     radial-gradient(60% 70% at 8% 100%, rgba(46, 26, 176, 0.5), rgba(46, 26, 176, 0) 70%),
     linear-gradient(155deg, #06021c 0%, #110a4c 50%, #1d138a 100%);
-  --window: linear-gradient(180deg, rgba(24, 14, 88, 0.66), rgba(10, 5, 42, 0.82));
+  /* Clear glass with a light smoky tint: the stage shows through, a little dimmer, so text
+     stays readable where the bright sculpture passes behind it. */
+  --window: linear-gradient(165deg, rgba(255, 255, 255, 0.07) 0%, rgba(120, 100, 255, 0.04) 45%, rgba(20, 10, 80, 0.18) 100%);
+  --window-blur: blur(6px) saturate(150%) brightness(0.8);
   --window-edge: rgba(255, 255, 255, 0.16);
+  --rim: rgba(255, 255, 255, 0.6);
+  --glare: rgba(255, 255, 255, 0.2);
+  --streak: rgba(255, 255, 255, 0.07);
+  --glint: rgba(255, 255, 255, 0.12);
+  --glint-core: rgba(255, 255, 255, 0.24);
+  --panel-hi: rgba(255, 255, 255, 0.1);
   --bg: #0f0a33;
   --text: #f4f2ff;
   --text-2: rgba(232, 228, 255, 0.78);
   --text-3: rgba(214, 208, 255, 0.58);
-  --panel: rgba(255, 255, 255, 0.045);
+  --panel: rgba(12, 7, 50, 0.36);
   --panel-2: rgba(255, 255, 255, 0.07);
   --panel-3: rgba(255, 255, 255, 0.12);
   --line: rgba(255, 255, 255, 0.11);
   --line-2: rgba(255, 255, 255, 0.22);
   --sheet-bg: #0d0928;
   --scrim: rgba(4, 2, 18, 0.62);
-  --showcase: rgba(4, 2, 16, 0.72);
+  --showcase: rgba(6, 3, 24, 0.58);
   --chip-bg: rgba(78, 58, 210, 0.42);
   --orb: radial-gradient(circle at 46% 46%, #ffffff 0%, #f1eeff 10%, rgba(208, 198, 255, 0.82) 26%, rgba(150, 132, 255, 0.42) 48%, rgba(120, 100, 255, 0.12) 62%, rgba(120, 100, 255, 0) 72%);
   --cyan: #7fe3ff;
@@ -95,8 +104,15 @@ html[data-theme='day'] {
     radial-gradient(55% 60% at 72% 40%, rgba(120, 100, 255, 0.55), rgba(120, 100, 255, 0) 70%),
     radial-gradient(60% 70% at 8% 100%, rgba(70, 50, 210, 0.5), rgba(70, 50, 210, 0) 70%),
     linear-gradient(155deg, #170c62 0%, #2a1cab 50%, #4334dc 100%);
-  --window: linear-gradient(180deg, rgba(250, 249, 255, 0.86), rgba(240, 237, 255, 0.92));
-  --window-edge: rgba(255, 255, 255, 0.7);
+  --window: linear-gradient(165deg, rgba(255, 255, 255, 0.66) 0%, rgba(246, 244, 255, 0.54) 50%, rgba(236, 232, 255, 0.62) 100%);
+  --window-blur: blur(10px) saturate(150%);
+  --window-edge: rgba(255, 255, 255, 0.75);
+  --rim: rgba(255, 255, 255, 0.95);
+  --glare: rgba(255, 255, 255, 0.45);
+  --streak: rgba(255, 255, 255, 0.16);
+  --glint: rgba(255, 255, 255, 0.3);
+  --glint-core: rgba(255, 255, 255, 0.55);
+  --panel-hi: rgba(255, 255, 255, 0.85);
   --bg: #ffffff;
   --text: #16123b;
   --text-2: #423c70;
@@ -108,7 +124,7 @@ html[data-theme='day'] {
   --line-2: rgba(40, 28, 120, 0.24);
   --sheet-bg: #fbfaff;
   --scrim: rgba(20, 12, 60, 0.42);
-  --showcase: #15122f;
+  --showcase: rgba(21, 18, 47, 0.86);
   --chip-bg: rgba(255, 255, 255, 0.72);
   --orb: radial-gradient(circle at 46% 46%, #ffffff 0%, #ffffff 12%, rgba(214, 206, 255, 0.9) 30%, rgba(150, 132, 255, 0.36) 50%, rgba(120, 100, 255, 0.1) 63%, rgba(120, 100, 255, 0) 72%);
   --cyan: #007f9e;
@@ -214,6 +230,7 @@ kbd {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 var(--panel-hi);
 }
 
 /* ------------------------------------------------------------------ Stage */
@@ -234,12 +251,59 @@ kbd {
   color: var(--text);
   background: var(--window);
   border: 1px solid var(--window-edge);
-  box-shadow: 0 0 0 0.5px rgba(10, 4, 40, 0.55), 0 60px 120px -30px rgba(4, 1, 30, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  /* The glass's edges catch the light: brightest along the top, faint down the left side. */
+  box-shadow:
+    0 0 0 0.5px rgba(10, 4, 40, 0.55),
+    0 60px 120px -30px rgba(4, 1, 30, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: var(--window-blur);
+  backdrop-filter: var(--window-blur);
   animation: rise 0.9s var(--ease) both;
 }
 @keyframes rise { from { opacity: 0; transform: translateY(22px) scale(0.99); } }
+/* Lustre. Behind the window's content: a soft glare from the top-left corner, two faint
+   diagonal reflections, and now and then a slow glint sliding across the glass. On top, a
+   bright rim that fades from the top-left corner, like light caught on a glass edge. */
+.app::before,
+.app::after,
+.app-glint {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.app::before {
+  inset: 0;
+  background:
+    radial-gradient(70% 55% at 12% -10%, var(--glare), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(118deg, rgba(255, 255, 255, 0) 30%, var(--streak) 38%, rgba(255, 255, 255, 0) 47%, rgba(255, 255, 255, 0) 55%, var(--streak) 59%, rgba(255, 255, 255, 0) 64%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 24%);
+}
+.app::after {
+  z-index: 5;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, var(--rim) 0%, rgba(255, 255, 255, 0.12) 26%, rgba(255, 255, 255, 0.03) 60%, rgba(255, 255, 255, 0.28) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.app-glint {
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 8%, var(--glint) 44%, var(--glint-core) 50%, var(--glint) 56%, rgba(255, 255, 255, 0) 92%);
+  transform: translateX(-120%) skewX(-16deg);
+  animation: glint 12s cubic-bezier(0.45, 0, 0.2, 1) 1.4s infinite;
+}
+@keyframes glint {
+  0% { transform: translateX(-120%) skewX(-16deg); }
+  28%, 100% { transform: translateX(420%) skewX(-16deg); }
+}
 
 /* The navbar */
 .app-nav {
@@ -1112,6 +1176,7 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
   body { height: auto; overflow: visible; }
   .stage, .app-nav, .orb, .work-tools, .cv-ctrl { display: none !important; }
   .app { position: static; background: none; box-shadow: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .app::before, .app::after, .app-glint { display: none; }
   .view[hidden] { display: flex; }
   .view { position: static; overflow: visible; }
 }
