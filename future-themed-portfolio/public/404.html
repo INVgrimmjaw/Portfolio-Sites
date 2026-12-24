@@ -12,8 +12,8 @@
     (function () {
       var d = document.documentElement;
       try {
-        var t = localStorage.getItem('theme');
-        if (t !== 'day' && t !== 'night') t = matchMedia('(prefers-color-scheme: light)').matches ? 'day' : 'night';
+        var t = sessionStorage.getItem('theme');
+        if (t !== 'day') t = 'night';
         d.dataset.theme = t;
       } catch (e) {}
     })();

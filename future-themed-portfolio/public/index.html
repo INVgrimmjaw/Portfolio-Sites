@@ -15,13 +15,15 @@
   <link rel="preload" href="/fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/main.css">
   <script>
-    // The saved theme, or the system's, before first paint, so the page never flashes.
+    // Every visit opens in the night theme, whatever the system setting. A switch made on the
+    // page lasts for this tab only. Applied before first paint, so the page never flashes.
     (function () {
       var d = document.documentElement;
       d.classList.add('js');
       try {
-        var t = localStorage.getItem('theme');
-        if (t !== 'day' && t !== 'night') t = matchMedia('(prefers-color-scheme: light)').matches ? 'day' : 'night';
+        localStorage.removeItem('theme');
+        var t = sessionStorage.getItem('theme');
+        if (t !== 'day') t = 'night';
         d.dataset.theme = t;
         document.querySelector('meta[name="theme-color"]').content = t === 'day' ? '#2a1ca8' : '#0a0530';
       } catch (e) {}
@@ -62,7 +64,6 @@
     <main class="views" id="views" tabindex="-1">
       <!-- Home -->
       <section class="view view-home" data-panel="home" aria-labelledby="cover-title">
-        <div class="orb-wrap" aria-hidden="true"><div class="orb"></div></div>
         <div class="home-copy">
           <p class="badges"><span class="badge badge-fill" id="badge-role">Software engineer</span><span class="badge" id="badge-school">IIT Roorkee</span></p>
           <h1 class="home-h1" id="cover-title"><span class="home-name" id="app-name">Ashwini Anand</span><span class="home-tagline">Engineering the future, from C++ hot paths to the browser.</span></h1>
@@ -72,7 +73,7 @@
             <a class="app-btn" data-resume href="#" target="_blank" rel="noopener">View résumé<span data-icon="arrow"></span></a>
           </div>
         </div>
-        <a class="orb-chip" id="orb-chip" href="#work"><span id="orb-text">Projects</span><small class="mono" id="orb-tag"></small></a>
+        <a class="orb-chip" id="orb-chip" href="#work"><span class="chip-txt"><b id="orb-text">Projects</b><span class="chip-kind" id="orb-kind"></span></span><small class="mono" id="orb-tag"></small></a>
       </section>
 
       <!-- Profile -->
@@ -172,7 +173,6 @@
             <a class="mail-addr" id="mail-addr" href="#"></a>
             <div class="mail-actions">
               <button class="app-btn app-btn-fill" type="button" data-copy-email><span data-icon="copy"></span>Copy email</button>
-              <a class="app-btn" id="mail-write" href="#"><span data-icon="mail"></span>Write an email</a>
               <a class="app-btn" data-resume href="#" target="_blank" rel="noopener"><span data-icon="resume"></span>Résumé</a>
             </div>
           </div>

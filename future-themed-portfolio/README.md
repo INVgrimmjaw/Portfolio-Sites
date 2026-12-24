@@ -1,12 +1,14 @@
 # Ashwini Anand · future portfolio
 
-A portfolio styled as an interface from the near future, on one screen that never scrolls.
-A dark violet stage fills the whole window, with a twisted ring sculpture turning in it, and
-in front of it the portfolio is an app window of clear, lustrous glass: the sculpture shows
-through it, a bright rim catches the light along its edges, and now and then a slow glint
-slides across it. The navbar at its top swaps the views
-in place: Home, Profile, Projects, Telemetry and Contact. There is no WebGL and no
-three.js: the sculpture is drawn on a 2D canvas and the project wall is CSS perspective.
+A portfolio styled as an interface from the near future, on one screen that never scrolls. A
+dark violet stage fills the whole window, with a twisted ring sculpture turning in it, and
+in front of it the portfolio is an app window of fully clear, lustrous glass: the sculpture
+shows through it untouched, a bright rim catches the light along its edges, and now and then
+a slow glint slides across it. Every box inside shines the same way: buttons, the navbar's
+highlight, chips, tiles, cards and dialogs carry a sheen and edges lit from the top-left.
+The navbar at its top swaps the views in place: Home, Profile, Projects, Telemetry and
+Contact. There is no WebGL and no three.js: the sculpture is drawn on a 2D canvas and the
+project wall is CSS perspective.
 
 - **One screen.** The page itself never scrolls. Each navbar link shows its view inside the
   window, with a sliding highlight under the current one and a short entrance. Every view
@@ -15,8 +17,9 @@ three.js: the sculpture is drawn on a 2D canvas and the project wall is CSS pers
   fit desktop and laptop screens down to about 1024 × 650; on a phone, a long view
   (profile, telemetry, contact) scrolls inside the window, and the navbar becomes a
   full-screen menu.
-- **Home.** Badges, the headline, the intro, two buttons, and a glowing orb whose glass chip
-  cycles through the projects (a click opens that project).
+- **Home.** Badges, the headline, the intro, two buttons, and a glass chip that cycles
+  through the projects, each with its one-line description and language (a click opens
+  that project).
 - **Projects.** A curved wall of white-framed cards: the side cards turn in towards the
   viewer, and the one in the middle is the current project. Each card shows the project's
   live demo, the same as on the car and space sites (an order book, candles, a drone swarm,
@@ -35,11 +38,12 @@ three.js: the sculpture is drawn on a 2D canvas and the project wall is CSS pers
   account. The chart can be read with the pointer or, once focused, with the arrow keys;
   screen readers hear each round. The Codeforces ratings refresh from the public API when
   the page loads.
-- **Night and day themes.** At night the window is clear, lightly smoked glass with darker
-  glass cards, so text stays readable over the sculpture; by day it is frosted white glass
-  over a lighter stage. The page follows the system setting until the visitor picks one
-  with the theme button or the `T` key. The new theme spreads out in a circle from the
-  button, and the choice is remembered.
+- **Night and day themes.** At night the window is fully clear glass, with no tint or blur;
+  the cards are lightly tinted glass and the text has a soft dark outline, so it stays
+  readable over the sculpture. By day the glass is lightly frosted, just enough for dark
+  text. Every visit opens in the night theme, whatever the system setting. The theme button
+  or the `T` key switches it; the new theme spreads out in a circle from the button, and the
+  switch lasts for the rest of the visit in that tab.
 - **Command palette.** `Ctrl K` (or `⌘ K` on a Mac) opens one search box for the views,
   every project, actions (theme, copy email, résumé) and the profile links. It works fully
   from the keyboard and with screen readers (an ARIA combobox).

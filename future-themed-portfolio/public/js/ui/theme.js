@@ -1,5 +1,5 @@
-// Night and day themes. The first visit follows the system setting; a choice made on the
-// page is remembered. Switching wipes the new theme in as a circle from the button, using
+// Night and day themes. Every visit opens in the night theme, whatever the system setting;
+// a switch made on the page lasts for the rest of the visit in that tab. Switching wipes the new theme in as a circle from the button, using
 // the View Transitions API where the browser has it, and is instant otherwise or under
 // reduced motion. The head script applies the theme before first paint, so it never flashes.
 
@@ -30,7 +30,7 @@ export function initTheme({ buttons = [] } = {}) {
       sync();
     };
     try {
-      localStorage.setItem('theme', next);
+      sessionStorage.setItem('theme', next);
     } catch {}
     if (!document.startViewTransition || reducedMotion()) return apply();
     const { x, y } = origin || { x: innerWidth - 40, y: 32 };
@@ -56,17 +56,6 @@ export function initTheme({ buttons = [] } = {}) {
       toggle({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
     });
   }
-  // Follow the system while the visitor has not chosen.
-  matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
-    let saved = null;
-    try {
-      saved = localStorage.getItem('theme');
-    } catch {}
-    if (!saved) {
-      root.dataset.theme = e.matches ? 'day' : 'night';
-      sync();
-    }
-  });
   sync();
   return { get, set, toggle };
 }

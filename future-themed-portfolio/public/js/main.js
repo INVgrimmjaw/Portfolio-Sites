@@ -38,7 +38,8 @@ $('badge-role').textContent = profile.role;
 $('badge-school').textContent = profile.school;
 $('hero-intro').textContent = profile.intro;
 
-// The glass chip on the orb names one project after another; it opens the one it shows.
+// The glass chip on the home view names one project after another, with its one-line
+// description; it opens the one it shows.
 const chip = $('orb-chip');
 let chipAt = 0;
 let chipHeld = false;
@@ -46,6 +47,7 @@ const showChip = () => {
   const p = projects[chipAt % projects.length];
   chip.href = `#work/${p.id}`;
   $('orb-text').textContent = p.title;
+  $('orb-kind').textContent = p.kind;
   $('orb-tag').textContent = p.lang;
   chip.setAttribute('aria-label', `Open ${p.title}`);
 };
@@ -75,7 +77,6 @@ initTelemetry({ stats, cfHistory, cfOtherHistory, lcHistory, lcHandle: linkFor('
 /* ----------------------------------------------------------------- Contact */
 $('mail-addr').textContent = profile.email;
 $('mail-addr').href = `mailto:${profile.email}`;
-$('mail-write').href = `mailto:${profile.email}`;
 $('links').innerHTML = profile.links
   .map(
     (l) => `<li><a class="link-card" href="${esc(l.url)}" target="_blank" rel="noopener">
