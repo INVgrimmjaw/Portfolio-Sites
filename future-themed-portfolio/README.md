@@ -52,7 +52,7 @@ project wall is CSS perspective.
   streak, and how the contributions and submissions split between the platforms) sits beside
   a tile per platform. Below, the last 12 months: a neon line per platform, week by week
   (GitHub green, Codeforces blue, LeetCode pink, CodeChef red, as in the profile README), over
-  a heatmap of every day. The pointer reads a week or a day; the arrow keys step through the
+  a heatmap of every day in solid neon green, which stands out from the violet behind the glass. The pointer reads a week or a day; the arrow keys step through the
   weeks. The numbers load live from the profile README's `data.json`, which its workflow
   redraws every day; `content/activity.js` is the copy used until then, or if that file
   cannot be reached (`npm run activity` refreshes it).

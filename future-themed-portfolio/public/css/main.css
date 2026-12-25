@@ -102,6 +102,7 @@ html[data-theme='night'] {
   --neon-blue: #50b0ff;
   --neon-red: #ff3d5e;
   --neon-green: #3dff8b;
+  --hm-base: #0b2016; /* the dark end of the activity heatmap's green */
   --neon-pink: #ff54da;
   --neon-core: 28%; /* how much colour is left in the white core */
   --neon-glow: 0.9;
@@ -159,6 +160,7 @@ html[data-theme='day'] {
   --neon-blue: #1f78ff;
   --neon-red: #ec1f45;
   --neon-green: #0cbf5a;
+  --hm-base: #ffffff; /* the light end of the activity heatmap's green */
   --neon-pink: #df2fbd;
   --neon-core: 62%;
   --neon-glow: 0.55;
@@ -986,12 +988,14 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
 .act-card { flex: 1; min-height: 0; }
 .act-card h3 span { margin-left: 10px; font: 500 11.5px var(--mono); letter-spacing: 0; color: var(--text-3); }
 .act-chart { min-height: 190px; }
-.act-svg .hm { fill: var(--violet); }
-.act-svg .hm.l0 { fill: var(--text-3); opacity: 0.14; }
-.act-svg .hm.l1 { opacity: 0.3; }
-.act-svg .hm.l2 { opacity: 0.52; }
-.act-svg .hm.l3 { opacity: 0.76; }
-.act-svg .hm.l4 { filter: drop-shadow(0 0 3px color-mix(in oklab, var(--violet) 75%, transparent)); }
+/* The heatmap is neon green, so it stands apart from the violet behind the glass. Every
+   shade is solid (green mixed into a fixed dark or white base, not made see-through), so the
+   background cannot tint it, and each step up is clearly brighter than the last. */
+.act-svg .hm.l0 { fill: var(--text-3); opacity: 0.16; }
+.act-svg .hm.l1 { fill: color-mix(in oklab, var(--neon-green) 38%, var(--hm-base)); }
+.act-svg .hm.l2 { fill: color-mix(in oklab, var(--neon-green) 58%, var(--hm-base)); }
+.act-svg .hm.l3 { fill: color-mix(in oklab, var(--neon-green) 80%, var(--hm-base)); }
+.act-svg .hm.l4 { fill: var(--neon-green); filter: drop-shadow(0 0 3px color-mix(in oklab, var(--neon-green) 80%, transparent)); }
 .act-svg .hm-grid.draw { animation: hm-in 0.8s ease 0.2s backwards; }
 @keyframes hm-in { from { opacity: 0; } }
 .act-svg .hm-focus { fill: none; stroke: var(--text); stroke-width: 1.5; }
