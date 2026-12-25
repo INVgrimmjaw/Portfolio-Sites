@@ -97,6 +97,14 @@ html[data-theme='night'] {
   --lime: #c6ff6b;
   --amber: #ffc65e;
   --red: #ff8585;
+  /* Neon tubes on Telemetry (chart lines, sparklines, the solved bar): a pale hot core in
+     a tube of colour with a soft glow of the same colour. */
+  --neon-blue: #50b0ff;
+  --neon-red: #ff3d5e;
+  --neon-green: #3dff8b;
+  --neon-pink: #ff54da;
+  --neon-core: 28%; /* how much colour is left in the white core */
+  --neon-glow: 0.9;
   --rk-newbie: #b3b9c9;
   --rk-pupil: #6fe896;
   --rk-specialist: #4fe3d4;
@@ -146,6 +154,14 @@ html[data-theme='day'] {
   --lime: #4a7f00;
   --amber: #a86200;
   --red: #c42323;
+  /* On the light panels the tubes are deeper, the core keeps more colour and the glow is
+     softer, so the lines still read. */
+  --neon-blue: #1f78ff;
+  --neon-red: #ec1f45;
+  --neon-green: #0cbf5a;
+  --neon-pink: #df2fbd;
+  --neon-core: 62%;
+  --neon-glow: 0.55;
   --rk-newbie: #5f6676;
   --rk-pupil: #157a3a;
   --rk-specialist: #0b8077;
@@ -551,7 +567,8 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
 .chips button.zero { opacity: 0.45; }
 .count { font-size: 11px; color: var(--text-3); }
 
-/* The wall stands in a dark well, in both themes, so the white frames stand out. */
+/* The wall stands in a dark well, in both themes, so the cards' clear glass frames and their
+   light text read the same in night and day. */
 .showcase {
   position: relative;
   flex: 1;
@@ -584,21 +601,28 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 7px;
+  padding: 6px; /* with the 1px edge, the 7px frame that FOOT in carousel.js counts */
   border-radius: 14px;
-  background: linear-gradient(160deg, #ffffff 0%, rgba(255, 255, 255, 0) 46%), linear-gradient(180deg, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.04)), #f4f4f6;
-  color: #131315;
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.85), inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0, 0, 0, 0.07);
+  /* Clear glass, like the window: no fill, only the lustre (a bright top line, a sheen from
+     the top-left, edges lit top-left). The well behind is dark in both themes, so these
+     values stay the same in day. */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 2px),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 36%, rgba(255, 255, 255, 0) 56%, rgba(255, 255, 255, 0.06) 100%);
+  border: 1px solid;
+  border-color: rgba(255, 255, 255, 0.5) rgba(255, 255, 255, 0.1) rgba(255, 255, 255, 0.1) rgba(255, 255, 255, 0.5);
+  color: #f4f4f6;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 1px 0 0 rgba(255, 255, 255, 0.1);
   outline: none;
   -webkit-user-drag: none;
 }
 .pc-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #000000; opacity: var(--shade, 0); pointer-events: none; }
 .pc-link:focus-visible { box-shadow: 0 0 0 3px #111113, 0 0 0 6px #d9f77f; }
 .pc-vis { aspect-ratio: 1.38; border-radius: 9px; }
-.pc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 50px; padding: 0 4px 0 8px; }
+.pc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 50px; padding: 0 4px 0 8px; text-shadow: 0 1px 2px rgba(4, 2, 24, 0.75), 0 0 10px rgba(4, 2, 24, 0.5); }
 .pc-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 550 14.5px/1.2 var(--sans); letter-spacing: -0.01em; }
 .pc-tags { display: flex; flex: none; gap: 5px; }
-.pc-tags span { padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(19, 19, 21, 0.5); font-size: 11.5px; line-height: 1.3; white-space: nowrap; }
+.pc-tags span { padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.34); color: rgba(244, 244, 246, 0.86); font-size: 11.5px; line-height: 1.3; white-space: nowrap; }
 /* A long name keeps its room: the card drops its second tag (the caption still names the language). */
 .pc.tag-1 .pc-tags span + span { display: none; }
 
@@ -750,14 +774,22 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
 .tile-sub .rank-ink { color: var(--rank); }
 .stars { color: var(--amber); letter-spacing: 0.08em; }
 .live-badge { padding: 1px 6px; border-radius: 999px; font-size: 9.5px; letter-spacing: 0.1em; color: var(--lime); border: 1px solid color-mix(in oklab, var(--lime) 50%, transparent); }
-.split { display: flex; gap: 3px; height: 7px; margin-top: 3px; border-radius: 99px; overflow: hidden; }
-.split span { flex-basis: 0; min-width: 4px; border-radius: 2px; }
-.p-lc { background: var(--amber); }
-.p-cf { background: var(--rk-expert); }
-.p-cc { background: var(--magenta); }
+/* The solved split: one neon tube per site. LeetCode is pink like its rating line, Codeforces
+   blue like the main account, CodeChef green. */
+.split { display: flex; gap: 5px; height: 6px; margin-top: 4px; }
+.split span {
+  flex-basis: 0;
+  min-width: 6px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--s), color-mix(in oklab, var(--s) var(--neon-core), #ffffff) 50%, var(--s));
+  box-shadow: 0 0 4px var(--s), 0 0 12px color-mix(in oklab, var(--s) calc(var(--neon-glow) * 70%), transparent);
+}
+.p-lc { --s: var(--neon-pink); }
+.p-cf { --s: var(--neon-blue); }
+.p-cc { --s: var(--neon-green); }
 .split-key { display: flex; flex-wrap: wrap; gap: 2px 9px; font: 500 11px/1.4 var(--sans); color: var(--text-3); }
 .split-key li { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.split-key i { width: 7px; height: 7px; border-radius: 2px; }
+.split-key i { width: 7px; height: 7px; border-radius: 2px; background: var(--s); box-shadow: 0 0 5px var(--s); }
 
 .tel-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 12px; }
 .chart-card { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: clamp(12px, 2vh, 18px) 18px clamp(10px, 1.6vh, 14px); }
@@ -770,16 +802,17 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
 .legend .lg:hover { border-color: var(--line-2); }
 .legend .lg[aria-pressed='false'] { opacity: 0.45; }
 .legend .lg[aria-pressed='false'] i { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--text-3); }
-.legend i { width: 10px; height: 10px; border-radius: 3px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; box-shadow: 0 0 6px var(--s); }
 .legend small { font-size: 9.5px; color: var(--text-3); letter-spacing: 0.08em; text-transform: uppercase; }
-.s-c0 { --s: var(--cyan); }
-.s-c1 { --s: var(--violet); }
-.s-c2 { --s: var(--magenta); }
-.s-c3 { --s: var(--lime); }
-.s-lc { --s: var(--amber); }
+/* Each Codeforces account has its own neon colour, in its legend key, its chart line, and its
+   card's dot and sparkline. LeetCode's line is pink. */
+.s-c0 { --s: var(--neon-blue); }
+.s-c1 { --s: var(--neon-red); }
+.s-c2 { --s: var(--neon-green); }
+.s-c3 { --s: var(--neon-pink); }
+.s-lc { --s: var(--neon-pink); }
 .legend i,
-.tip-v i,
-.split-key i.s-lc { background: var(--s); }
+.tip-v i { background: var(--s); }
 
 .chart { position: relative; flex: 1; min-height: 140px; margin-top: 10px; border-radius: 12px; }
 .chart:focus-visible { outline-offset: 4px; }
@@ -789,21 +822,40 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
 .chart-svg .grid-line { stroke: var(--line); stroke-dasharray: 3 5; }
 .chart-svg .tick { stroke: var(--line-2); }
 .chart-svg .ax { fill: var(--text-3); font: 500 11px var(--mono); }
-.chart-svg .line { fill: none; stroke: var(--s); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; }
-.chart-svg .line.main { stroke-width: 2.6; opacity: 1; filter: drop-shadow(0 0 6px color-mix(in oklab, var(--s) 50%, transparent)); }
-.chart-svg .stop-a { stop-color: var(--s); stop-opacity: 0.26; }
+/* Each line is a neon tube in three layers: a glow (a path as wide as the tube, blurred by the
+   SVG filter in chart.js, as the sparklines are), the tube in the line's colour, and a thin hot
+   core of nearly white. The glow stays tight so the tube reads crisp. */
+.chart-svg .glow,
+.chart-svg .line,
+.chart-svg .core { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.chart-svg .glow { stroke: var(--s); stroke-width: 2.4; opacity: var(--neon-glow); }
+.chart-svg .line { stroke: var(--s); stroke-width: 2.4; }
+.chart-svg .core { stroke: color-mix(in oklab, var(--s) var(--neon-core), #ffffff); stroke-width: 1; }
+.chart-svg .glow.main,
+.chart-svg .line.main { stroke-width: 3; }
+.chart-svg .core.main { stroke-width: 1.3; }
+/* Every line casts the same shade of its colour down to the axis. */
+.chart-svg .stop-a { stop-color: var(--s); stop-opacity: 0.16; }
 .chart-svg .stop-b { stop-color: var(--s); stop-opacity: 0; }
-.chart-svg .pt { fill: var(--bg); stroke: var(--s); stroke-width: 1.6; }
+/* The rounds on the main line are small lamps: a glow behind a bead with a white-hot middle. */
+.chart-svg .pt-glow { fill: var(--s); opacity: var(--neon-glow); }
+.chart-svg .pt { fill: color-mix(in oklab, var(--s) 35%, #ffffff); stroke: var(--s); stroke-width: 1.5; }
 .chart-svg .cross { stroke: var(--text-3); stroke-dasharray: 2 4; }
-.chart-svg .focus-dot { fill: var(--s); stroke: var(--bg); stroke-width: 2.5; }
-.chart-svg .line.pre { stroke-dasharray: 1; stroke-dashoffset: 1; }
+/* The reading under the pointer: a lamp in the line's colour, a halo, and a ring that pulses. */
+.chart-svg .focus-halo { fill: var(--s); opacity: var(--neon-glow); }
+.chart-svg .focus-dot { fill: color-mix(in oklab, var(--s) 30%, #ffffff); stroke: var(--s); stroke-width: 2.2; }
+.chart-svg .focus-pulse { fill: none; stroke: var(--s); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; animation: pulse 1.6s ease-out infinite; }
+@keyframes pulse { from { opacity: 0.85; transform: scale(1); } to { opacity: 0; transform: scale(2.4); } }
+.chart-svg :is(.glow, .line, .core).pre { stroke-dasharray: 1; stroke-dashoffset: 1; }
 .chart-svg .area.pre,
-.chart-svg .pt.pre { opacity: 0; }
-.chart-svg .line.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.5s cubic-bezier(0.6, 0.05, 0.25, 1) forwards; }
+.chart-svg :is(.pt, .pt-glow).pre { opacity: 0; }
+.chart-svg :is(.glow, .line, .core).draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.5s cubic-bezier(0.6, 0.05, 0.25, 1) forwards; }
 .chart-svg .area.draw,
 .chart-svg .pt.draw { opacity: 0; animation: fade 0.7s ease 0.9s forwards; }
+.chart-svg .pt-glow.draw { opacity: 0; animation: fade-glow 0.7s ease 0.9s forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes fade { to { opacity: 1; } }
+@keyframes fade-glow { to { opacity: var(--neon-glow); } }
 .chart-tip {
   position: absolute;
   left: 0;
@@ -824,7 +876,7 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
 .chart-tip b { font-weight: 650; }
 .chart-tip .mono { font-size: 11px; color: var(--text-3); }
 .tip-v { display: flex; align-items: center; gap: 8px; font: 650 18px/1.2 var(--display); }
-.tip-v i { width: 9px; height: 9px; border-radius: 3px; }
+.tip-v i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in oklab, var(--s) 45%, #ffffff); box-shadow: 0 0 0 1.5px var(--s), 0 0 9px var(--s); }
 .tip-v em { font: 600 12px var(--mono); font-style: normal; color: var(--text-3); }
 .tip-v em.up { color: var(--rk-pupil); }
 .tip-v em.down { color: var(--red); }
@@ -850,15 +902,20 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
 }
 .acct:hover { border-color: color-mix(in oklab, var(--rank) 60%, transparent); background-color: var(--panel-3); }
 .acct-top { grid-area: top; display: flex; align-items: center; gap: 8px; min-width: 0; }
-.acct-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--rank); box-shadow: 0 0 10px var(--rank); }
+.acct-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: color-mix(in oklab, var(--s) 55%, #ffffff); box-shadow: 0 0 0 1.5px var(--s), 0 0 10px var(--s); }
 .acct-handle { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tag { padding: 1px 7px; border-radius: 99px; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--violet); border: 1px solid color-mix(in oklab, var(--violet) 45%, transparent); }
 .acct-rating { grid-area: rating; display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; }
 .acct-rating b { font: 650 22px/1 var(--display); letter-spacing: -0.03em; }
 .acct-rating span { font-size: 12px; color: var(--rank); font-weight: 600; }
-.spark { grid-area: spark; width: 96px; height: 24px; }
-.spark-area { fill: color-mix(in oklab, var(--rank) 16%, transparent); }
-.spark-line { fill: none; stroke: var(--rank); stroke-width: 2; stroke-linejoin: round; }
+/* The sparkline is a small neon tube in the account's colour; the glow is a filter on the
+   whole little picture, which works in every browser. */
+.spark { grid-area: spark; width: 96px; height: 24px; overflow: visible; filter: drop-shadow(0 0 2px var(--s)) drop-shadow(0 0 5px color-mix(in oklab, var(--s) calc(var(--neon-glow) * 80%), transparent)); }
+.spark-area { fill: color-mix(in oklab, var(--s) 10%, transparent); }
+.spark-line,
+.spark-core { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.spark-line { stroke: var(--s); stroke-width: 2.4; }
+.spark-core { stroke: color-mix(in oklab, var(--s) var(--neon-core), #ffffff); stroke-width: 1; }
 .acct-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11px; color: var(--text-3); }
 .acct-meta b { color: var(--text); }
 
@@ -887,12 +944,12 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
 .badges-list,
 .lc-card .badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .lc-card .badges li { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 7px; font-size: 11.5px; line-height: 1.35; background: var(--panel-2); border: 1px solid var(--line); }
-/* A dot names each badge's site, in the colours of the solved split above: amber for
-   LeetCode, pink for CodeChef. The name is in the tooltip and read out to screen readers. */
+/* A dot names each badge's site, in the neon colours of the solved split above: pink for
+   LeetCode, green for CodeChef. The name is in the tooltip and read out to screen readers. */
 .b-lc,
-.b-cc { flex: none; display: inline-block; width: 7px; height: 7px; border-radius: 2px; }
-.b-lc { background: var(--amber); }
-.b-cc { background: var(--magenta); }
+.b-cc { flex: none; display: inline-block; width: 7px; height: 7px; border-radius: 2px; background: var(--s); box-shadow: 0 0 5px var(--s); }
+.b-lc { --s: var(--neon-pink); }
+.b-cc { --s: var(--neon-green); }
 
 /* ---------------------------------------------------------------- Contact */
 .contact-grid { flex: none; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(12px, 2vw, 22px); align-items: start; }
@@ -1115,7 +1172,9 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
 
 /* ---------------------------------------------------------------- Lustre */
 /* Every box shines like the window: the sheen over its own colour, and edges lit from the
-   top-left. Hover and selected states change only the colour underneath. */
+   top-left. Hover and selected states change only the colour underneath. The exceptions
+   stay flat: the skill chips on Profile (.skill-list li), and the Home hero's badges and
+   buttons (below). */
 .panel,
 .app-links,
 .slide-pill,
@@ -1125,7 +1184,6 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
 .badge,
 .orb-chip,
 .facts,
-.skill-list li,
 .search,
 .chips,
 .tabs,
@@ -1162,6 +1220,11 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
 .search:focus-within { border-color: var(--violet); }
 .drawer { background-image: var(--sheen); }
 .cv-btn { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 60%); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.14); }
+/* The Home hero's two badges and two buttons stay flat: their own colour and an even edge. */
+.view-home .badge,
+.view-home .app-btn { background-image: none; border-color: var(--line-2); }
+.view-home .badge-fill { border-color: #8a7bff; }
+.view-home .app-btn-fill { border-color: #8475ff; }
 
 /* ------------------------------------------------------------- Responsive */
 @media (max-width: 1180px) {

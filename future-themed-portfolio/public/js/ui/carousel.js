@@ -1,18 +1,23 @@
-// The project carousel. Cards stand on the inside of a curved wall, as in a cinema: the one
-// in the middle sits furthest back and flat to the viewer, and the ones beside it turn in
-// towards the viewer and grow. Prev and Next, the dashes, a sideways drag or swipe, the
-// mouse wheel or trackpad and the arrow keys all move it. A click on a side card brings it
-// to the middle; a click on the middle card opens it.
+// The project carousel. Cards stand on the inside of a ring, as in a curved cinema: the one
+// in the middle sits furthest back, flat to the viewer and a little smaller, and the ones
+// beside it turn in towards the viewer and grow towards their outer edge. The sizes come only
+// from depth (no card is scaled), so a side card's near edge stays level with the middle
+// card's edge and the ring reads as one surface. Prev and Next, the dashes, a sideways drag
+// or swipe, the mouse wheel or trackpad and the arrow keys all move it. A click on a side
+// card brings it to the middle; a click on the middle card opens it.
 //
 // With enough cards to fill the curve the ring has no ends, and the seam stays out of sight.
 // With fewer (a narrow filter), it stops at the first and last card.
 
 import { reducedMotion } from './util.js';
 
-const HIDE = 1.32; // radians: cards turned further than this are not shown
-const FADE = 1.02; // and from here they start to fade
+const FADE = 1.02; // radians: cards turned further than this fade out, but never the two
+const SPAN = 0.3; // nearest on each side; over this much turn, and beyond it are not shown
 const ASPECT = 1.38; // a card's picture, width over height
 const FOOT = 64; // a card's frame and caption row, in px
+const CURVE = 1.8; // the ring's radius, in card widths at least
+const VIEW = 1.22; // the viewer's distance from the ring (the perspective), in radii
+const CENTER = 0.92; // the ring is set back so the middle card shows at this size
 const ROOM = 1.32; // the outer cards turn in and come closer, so they show this much taller
 
 export function createCarousel({ root, track, prev, next, dots, label, onVisible = () => {} }) {
@@ -20,7 +25,7 @@ export function createCarousel({ root, track, prev, next, dots, label, onVisible
   let pos = 0; // the card at the middle, fractional while moving
   let target = 0;
   let loop = false;
-  let geo = { cw: 300, R: 700, step: 0.45 };
+  let geo = { cw: 300, R: 540, step: 0.59, back: 0, fade: FADE, hide: FADE + SPAN };
   let raf = 0;
   let lastT = 0;
   let drag = null;
@@ -40,13 +45,16 @@ export function createCarousel({ root, track, prev, next, dots, label, onVisible
     const byWidth = w < 700 ? Math.min(w * 0.72, 340) : Math.min(Math.max(w * 0.27, 260), 440);
     const byHeight = (h / ROOM - FOOT) * ASPECT;
     const cw = Math.max(160, Math.min(byWidth, byHeight));
-    const R = Math.max(w * 0.5, cw * 2.1);
-    geo = { cw, R, step: (cw * 1.07) / R };
+    const R = Math.max(w * 0.43, cw * CURVE);
+    const P = R * VIEW;
+    const step = (cw * 1.07) / R;
+    const fade = Math.max(FADE, 2 * step + 0.02);
+    geo = { cw, R, step, back: P * (1 / CENTER - 1), fade, hide: fade + SPAN };
     root.style.setProperty('--cw', `${cw.toFixed(1)}px`);
     root.style.setProperty('--ch', `${(cw / ASPECT + FOOT).toFixed(1)}px`);
-    track.style.perspective = `${Math.max(w * 1.2, 1100).toFixed(0)}px`;
+    track.style.perspective = `${P.toFixed(0)}px`;
     const wasLoop = loop;
-    loop = n() * geo.step >= 2 * HIDE + geo.step;
+    loop = n() * geo.step >= 2 * geo.hide + geo.step;
     if (wasLoop !== loop && !loop) pos = target = Math.min(Math.max(Math.round(wrap(target)), 0), n() - 1);
     render();
     sync();
@@ -62,19 +70,19 @@ export function createCarousel({ root, track, prev, next, dots, label, onVisible
   }
 
   function render() {
-    const { R, step } = geo;
+    const { R, step, back, fade, hide } = geo;
     items.forEach((el, i) => {
       const d = offset(i);
       const a = d * step;
       const abs = Math.abs(a);
-      const shown = Math.min(abs, HIDE) * Math.sign(a);
+      const shown = Math.min(abs, hide) * Math.sign(a);
       const x = R * Math.sin(shown);
-      const z = R * (1 - Math.cos(shown));
+      const z = R * (1 - Math.cos(shown)) - back;
       el.style.transform = `translate3d(${x.toFixed(2)}px,0,${z.toFixed(2)}px) rotateY(${(-shown).toFixed(4)}rad)`;
-      el.style.opacity = abs <= FADE ? '' : Math.max(0, 1 - (abs - FADE) / (HIDE - FADE)).toFixed(3);
+      el.style.opacity = abs <= fade ? '' : Math.max(0, 1 - (abs - fade) / SPAN).toFixed(3);
       el.style.zIndex = String(Math.round(abs * 100));
       el.style.setProperty('--shade', Math.min(0.32, abs * 0.26).toFixed(3));
-      el.classList.toggle('is-off', abs > HIDE - 0.02);
+      el.classList.toggle('is-off', abs > hide - 0.02);
       el.classList.toggle('is-center', Math.abs(d) < 0.5);
     });
     // Tell the page which cards can be seen, so only their demos run.
@@ -274,7 +282,7 @@ export function createCarousel({ root, track, prev, next, dots, label, onVisible
       raf = 0;
       lastCurrent = -2;
       lastSeen = '';
-      loop = n() * geo.step >= 2 * HIDE + geo.step;
+      loop = n() * geo.step >= 2 * geo.hide + geo.step;
       pos = target = loop ? 0 : Math.floor((n() - 1) / 2);
       render();
       sync();

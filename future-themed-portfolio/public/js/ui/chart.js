@@ -1,7 +1,8 @@
 // A line chart of rating over time, in SVG drawn at the container's real pixel size, so lines
-// and labels stay sharp at any width. The pointer, or the arrow keys once the chart has focus,
-// picks the nearest round; with the keys the reading is also announced to screen readers.
-// The lines draw themselves in the first time the chart scrolls into view.
+// and labels stay sharp at any width. Each line is a neon tube: a blurred glow, the tube and a
+// hot core, three paths on the same course. The pointer, or the arrow keys once the chart has
+// focus, picks the nearest round; with the keys the reading is also announced to screen
+// readers. The lines draw themselves in the first time the chart scrolls into view.
 
 import { esc, reducedMotion } from './util.js';
 
@@ -44,6 +45,7 @@ export function createChart(el, { label = 'Rating chart' } = {}) {
   const svg = el.querySelector('svg');
   const tip = el.querySelector('.chart-tip');
   const live = el.querySelector('[data-live]');
+  const uid = Math.random().toString(36).slice(2, 8); // ids in this chart's SVG stay unique on the page
 
   let series = [];
   let bands = [];
@@ -81,9 +83,12 @@ export function createChart(el, { label = 'Rating chart' } = {}) {
     sy = (v) => pad.t + (1 - (v - v0) / (v1 - v0)) * ih;
     const r1 = (n) => n.toFixed(1);
 
-    let out = '<defs>';
+    // The glow: a tight and a soft blur of a path as wide as the tube, the same recipe as the
+    // sparklines' glow, so the tube on top stays crisp. Over the whole chart (in user space),
+    // so a flat line's glow is not cut to its thin bounding box.
+    let out = `<defs><filter id="neon-${uid}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="${r1(W + 40)}" height="${r1(H + 40)}"><feGaussianBlur stdDeviation="1" result="tight"/><feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="soft"/><feMerge><feMergeNode in="soft"/><feMergeNode in="tight"/></feMerge></filter>`;
     vis.forEach((s) => {
-      if (s.main) out += `<linearGradient id="fill-${s.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="stop-a ${s.cls}"/><stop offset="1" class="stop-b ${s.cls}"/></linearGradient>`;
+      out += `<linearGradient id="fill-${uid}-${s.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="stop-a ${s.cls}"/><stop offset="1" class="stop-b ${s.cls}"/></linearGradient>`;
     });
     out += '</defs>';
     for (const b of bands) {
@@ -104,17 +109,27 @@ export function createChart(el, { label = 'Rating chart' } = {}) {
       out += `<line class="tick" x1="${x}" x2="${x}" y1="${H - pad.b}" y2="${H - pad.b + 5}"/><text class="ax ax-x" x="${x}" y="${H - 9}" text-anchor="middle">${t.label}</text>`;
     }
     const drawIn = animateNext ? ' draw' : seen ? '' : ' pre';
+    const course = (s) => s.points.map((p, i) => `${i ? 'L' : 'M'}${r1(sx(p.t))} ${r1(sy(p.v))}`).join('');
+    // Every line casts its colour down to the axis. All of these go first, so no line is
+    // dimmed by another line's shade.
     vis.forEach((s) => {
-      const d = s.points.map((p, i) => `${i ? 'L' : 'M'}${r1(sx(p.t))} ${r1(sy(p.v))}`).join('');
-      if (s.main) {
-        const a = s.points[0];
-        const z = s.points.at(-1);
-        out += `<path class="area${drawIn}" fill="url(#fill-${s.id})" d="${d}L${r1(sx(z.t))} ${H - pad.b}L${r1(sx(a.t))} ${H - pad.b}Z"/>`;
-      }
-      out += `<path class="line ${s.cls}${s.main ? ' main' : ''}${drawIn}" pathLength="1" d="${d}"/>`;
-      if (s.main && s.points.length < 70) out += s.points.map((p) => `<circle class="pt ${s.cls}${drawIn}" cx="${r1(sx(p.t))}" cy="${r1(sy(p.v))}" r="2.6"/>`).join('');
+      const a = s.points[0];
+      const z = s.points.at(-1);
+      out += `<path class="area${drawIn}" fill="url(#fill-${uid}-${s.id})" d="${course(s)}L${r1(sx(z.t))} ${H - pad.b}L${r1(sx(a.t))} ${H - pad.b}Z"/>`;
     });
-    out += `<line class="cross" x1="0" x2="0" y1="${pad.t}" y2="${H - pad.b}" visibility="hidden"/><circle class="focus-dot" r="5.5" cx="0" cy="0" visibility="hidden"/>`;
+    // Then the tubes, the main account last so it lies on top.
+    [...vis].sort((a, b) => Number(a.main) - Number(b.main)).forEach((s) => {
+      const tube = `${s.cls}${s.main ? ' main' : ''}${drawIn}" pathLength="1" d="${course(s)}"/>`;
+      out += `<path filter="url(#neon-${uid})" class="glow ${tube}<path class="line ${tube}<path class="core ${tube}`;
+      if (s.main && s.points.length < 70) {
+        // Each round on the main line is a small lamp: a glow behind, then a bright bead.
+        const at = s.points.map((p) => `cx="${r1(sx(p.t))}" cy="${r1(sy(p.v))}"`);
+        out += `<g class="pt-glow ${s.cls}${drawIn}" filter="url(#neon-${uid})">${at.map((c) => `<circle ${c} r="3.8"/>`).join('')}</g>`;
+        out += at.map((c) => `<circle class="pt ${s.cls}${drawIn}" ${c} r="3"/>`).join('');
+      }
+    });
+    // The reading under the pointer: a lamp with a soft halo and a ring that pulses outwards.
+    out += `<line class="cross" x1="0" x2="0" y1="${pad.t}" y2="${H - pad.b}" visibility="hidden"/><g class="focus" visibility="hidden"><circle class="focus-halo" r="7.5" filter="url(#neon-${uid})"/><circle class="focus-pulse" r="6"/><circle class="focus-dot" r="5"/></g>`;
     animateNext = false;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('width', W);
@@ -135,14 +150,13 @@ export function createChart(el, { label = 'Rating chart' } = {}) {
     const x = sx(p.t);
     const y = sy(p.v);
     const cross = svg.querySelector('.cross');
-    const dot = svg.querySelector('.focus-dot');
+    const focus = svg.querySelector('.focus');
     cross.setAttribute('x1', x);
     cross.setAttribute('x2', x);
     cross.setAttribute('visibility', 'visible');
-    dot.setAttribute('cx', x);
-    dot.setAttribute('cy', y);
-    dot.setAttribute('class', `focus-dot ${p.s.cls}`);
-    dot.setAttribute('visibility', 'visible');
+    focus.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    focus.setAttribute('class', `focus ${p.s.cls}`);
+    focus.setAttribute('visibility', 'visible');
     const delta = p.prev ? p.v - p.prev.v : null;
     const deltaText = delta === null ? 'first rated round' : `${delta >= 0 ? '+' : '−'}${Math.abs(delta)}`;
     tip.innerHTML = `<b>${esc(p.name)}</b><span class="mono">${dateLabel(p.t)}${p.s.label ? ` · ${esc(p.s.label)}` : ''}</span><span class="tip-v"><i class="${p.s.cls}"></i>${p.v}<em class="${delta === null ? '' : delta >= 0 ? 'up' : 'down'}">${deltaText}</em></span>`;
@@ -160,7 +174,7 @@ export function createChart(el, { label = 'Rating chart' } = {}) {
   function hideTip() {
     tip.hidden = true;
     svg.querySelector('.cross')?.setAttribute('visibility', 'hidden');
-    svg.querySelector('.focus-dot')?.setAttribute('visibility', 'hidden');
+    svg.querySelector('.focus')?.setAttribute('visibility', 'hidden');
   }
 
   function nearest(x, y) {

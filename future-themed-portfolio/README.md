@@ -4,8 +4,9 @@ A portfolio styled as an interface from the near future, on one screen that neve
 dark violet stage fills the whole window, with a twisted ring sculpture turning in it, and
 in front of it the portfolio is an app window of fully clear, lustrous glass: the sculpture
 shows through it untouched, a bright rim catches the light along its edges, and now and then
-a slow glint slides across it. Every box inside shines the same way: buttons, the navbar's
+a slow glint slides across it. The boxes inside shine the same way: buttons, the navbar's
 highlight, chips, tiles, cards and dialogs carry a sheen and edges lit from the top-left.
+Only the skill chips on Profile stay flat.
 The navbar at its top swaps the views in place: Home, Profile, Projects, Telemetry and
 Contact. There is no WebGL and no three.js: the sculpture is drawn on a 2D canvas and the
 project wall is CSS perspective.
@@ -17,11 +18,14 @@ project wall is CSS perspective.
   fit desktop and laptop screens down to about 1024 × 650; on a phone, a long view
   (profile, telemetry, contact) scrolls inside the window, and the navbar becomes a
   full-screen menu.
-- **Home.** Badges, the headline, the intro, two buttons, and a glass chip that cycles
-  through the projects, each with its one-line description and language (a click opens
-  that project).
-- **Projects.** A curved wall of white-framed cards: the side cards turn in towards the
-  viewer, and the one in the middle is the current project. Each card shows the project's
+- **Home.** Flat badges, the headline, the intro, two flat buttons, and a glass chip that
+  cycles through the projects, each with its one-line description and language (a click
+  opens that project).
+- **Projects.** A curved wall of cards in clear, lustrous glass frames, like the window.
+  The one in the middle is the current project, set back and a little smaller; the side
+  cards turn in towards the viewer and grow towards their outer edge. The sizes come only
+  from depth, so each side card's near edge meets the middle card's edge at the same
+  height and the wall reads as the inside of one ring. Each card shows the project's
   live demo, the same as on the car and space sites (an order book, candles, a drone swarm,
   a cube solver and so on); only the cards in sight run, and only while the view is open.
   Drag or swipe the wall (it springs to the nearest card), use Prev and Next, the dashes,
@@ -35,8 +39,13 @@ project wall is CSS perspective.
 - **Telemetry.** Count-up tiles, a rating chart with Codeforces rank bands (one line per
   Codeforces account, each toggled from the legend) and a LeetCode tab with the difficulty
   split, contest stats and badges, beside a card with a rating line for each Codeforces
-  account. The chart can be read with the pointer or, once focused, with the arrow keys;
-  screen readers hear each round. The Codeforces ratings refresh from the public API when
+  account. Every line is a neon tube (a hot pale core, the colour, a soft glow): each
+  Codeforces account has its own colour (blue, red, green) in the legend, the chart and its
+  card, LeetCode's line is pink, and the solved split is three tubes (LeetCode pink,
+  Codeforces blue, CodeChef green). Every line casts a soft shade of its colour down to the
+  axis; the main line's rounds are glowing beads, and the round under the pointer lights up
+  with a halo and a pulsing ring. The chart can be read with the pointer or, once
+  focused, with the arrow keys; screen readers hear each round. The Codeforces ratings refresh from the public API when
   the page loads.
 - **Night and day themes.** At night the window is fully clear glass, with no tint or blur;
   the cards are lightly tinted glass and the text has a soft dark outline, so it stays

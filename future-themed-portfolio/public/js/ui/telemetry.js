@@ -167,10 +167,10 @@ export function initTelemetry({ stats, cfHistory, cfOtherHistory = {}, lcHistory
       const { line, area } = sparkPath(values);
       const rk = rankOf(a.rating);
       return `
-      <a class="acct ${rk.cls}" href="https://codeforces.com/profile/${encodeURIComponent(a.handle)}" target="_blank" rel="noopener" data-h="${esc(a.handle)}" aria-label="${esc(a.handle)} on Codeforces">
+      <a class="acct ${rk.cls} ${SERIES_CLS[i % SERIES_CLS.length]}" href="https://codeforces.com/profile/${encodeURIComponent(a.handle)}" target="_blank" rel="noopener" data-h="${esc(a.handle)}" aria-label="${esc(a.handle)} on Codeforces">
         <span class="acct-top"><span class="acct-dot"></span><span class="acct-handle mono">${esc(a.handle)}</span>${i === 0 ? '<span class="tag mono">main</span>' : ''}</span>
         <span class="acct-rating"><b class="rank-ink" data-r>${a.rating}</b><span data-rank>${esc(a.rank)}</span></span>
-        <svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area" d="${area}"/><path class="spark-line" d="${line}" vector-effect="non-scaling-stroke"/></svg>
+        <svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area" d="${area}"/><path class="spark-line" d="${line}" vector-effect="non-scaling-stroke"/><path class="spark-core" d="${line}" vector-effect="non-scaling-stroke"/></svg>
         <span class="acct-meta mono"><span>Peak <b data-peak>${a.maxRating}</b></span><span>${a.contests} rounds</span><span>${fmt(a.solved)} solved</span></span>
       </a>`;
     })
