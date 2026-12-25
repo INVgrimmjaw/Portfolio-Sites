@@ -10,7 +10,7 @@
 import { $, lockScroll } from './util.js';
 import { createSlider } from './slider.js';
 
-export const VIEWS = ['home', 'profile', 'work', 'telemetry', 'contact'];
+export const VIEWS = ['home', 'profile', 'work', 'telemetry', 'activity', 'contact'];
 
 /** The view an address names: a view's own name, or null for a project sheet or nothing known. */
 function viewOf(hash) {

@@ -951,6 +951,54 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
 .b-lc { --s: var(--neon-pink); }
 .b-cc { --s: var(--neon-green); }
 
+/* --------------------------------------------------------------- Activity */
+/* Active days coding: the all-time summary and a tile per platform in one row, then the last
+   year as neon weekly lines over a heatmap. Each platform keeps one neon colour throughout, as
+   in the profile README: GitHub green, Codeforces blue, LeetCode pink, CodeChef red. */
+.view-act { gap: clamp(10px, 1.9vh, 18px); }
+.a-gh { --s: var(--neon-green); }
+.a-cf { --s: var(--neon-blue); }
+.a-lc { --s: var(--neon-pink); }
+.a-cc { --s: var(--neon-red); }
+.act-top { flex: none; display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(4, minmax(0, 1fr)); gap: 12px; }
+.act-tiles { display: contents; }
+.act-sum { --s: var(--violet); }
+.act-sum,
+.act-tile { position: relative; }
+/* A short neon tube on each tile's top edge, in its platform's colour. */
+.act-sum::before,
+.act-tile::before {
+  content: '';
+  position: absolute;
+  top: -1.5px;
+  left: 16px;
+  width: 44px;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--s), color-mix(in oklab, var(--s) var(--neon-core), #ffffff) 50%, var(--s));
+  box-shadow: 0 0 4px var(--s), 0 0 12px color-mix(in oklab, var(--s) calc(var(--neon-glow) * 70%), transparent);
+}
+.act-tile .tile-k { color: color-mix(in oklab, var(--s) 70%, var(--text)); }
+.act-sum .tile-k { color: var(--violet); }
+.act-sum .tag { font-size: 9px; }
+.tile-tag { margin-left: auto; font-size: 10px; letter-spacing: 0.04em; text-transform: none; color: var(--text-3); white-space: nowrap; }
+.tile-v small { margin-left: 6px; font: 500 14px/1 var(--sans); letter-spacing: 0; color: var(--text-2); }
+.act-card { flex: 1; min-height: 0; }
+.act-card h3 span { margin-left: 10px; font: 500 11.5px var(--mono); letter-spacing: 0; color: var(--text-3); }
+.act-chart { min-height: 190px; }
+.act-svg .hm { fill: var(--violet); }
+.act-svg .hm.l0 { fill: var(--text-3); opacity: 0.14; }
+.act-svg .hm.l1 { opacity: 0.3; }
+.act-svg .hm.l2 { opacity: 0.52; }
+.act-svg .hm.l3 { opacity: 0.76; }
+.act-svg .hm.l4 { filter: drop-shadow(0 0 3px color-mix(in oklab, var(--violet) 75%, transparent)); }
+.act-svg .hm-grid.draw { animation: hm-in 0.8s ease 0.2s backwards; }
+@keyframes hm-in { from { opacity: 0; } }
+.act-svg .hm-focus { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.chart-tip .tip-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); }
+.chart-tip .tip-row i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--s); box-shadow: 0 0 6px var(--s); }
+.chart-tip .tip-row b { margin-left: auto; padding-left: 14px; font: 600 12.5px var(--mono); color: var(--text); }
+
 /* ---------------------------------------------------------------- Contact */
 .contact-grid { flex: none; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(12px, 2vw, 22px); align-items: start; }
 .mail { padding: clamp(18px, 3vh, 30px) clamp(18px, 2.4vw, 30px); }
@@ -1243,6 +1291,9 @@ html[data-theme='day'] .theme-btn .i-sun { display: none; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tel-grid { flex: none; grid-template-columns: minmax(0, 1fr); }
   .chart { flex: none; height: 280px; }
+  .act-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .act-sum { grid-column: 1 / -1; }
+  .act-card { flex: none; }
 }
 @media (max-width: 960px) {
   .app-links,

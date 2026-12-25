@@ -12,6 +12,7 @@
     "check": "node scripts/check.mjs",
     "switch": "node scripts/switch.mjs",
     "build": "node scripts/build.mjs",
+    "activity": "node scripts/activity.mjs",
     "dev:car": "node scripts/sync.mjs && node scripts/serve.mjs car-themed-portfolio/public 5180",
     "dev:space": "npm --prefix space-themed-portfolio run dev",
     "dev:future": "node scripts/sync.mjs && node scripts/serve.mjs future-themed-portfolio/public 5182"

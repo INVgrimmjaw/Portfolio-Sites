@@ -4,6 +4,7 @@
 
 import { profile, stats, cfHistory, cfOtherHistory, lcHistory } from './data/profile.js';
 import { projects, categories } from './data/projects.js';
+import { activity, activitySource } from './data/activity.js';
 import { $, copyText, countWord, esc, isMac, isTyping, lockScroll, reducedMotion } from './ui/util.js';
 import { ICONS } from './ui/icons.js';
 import { toast } from './ui/toast.js';
@@ -11,6 +12,7 @@ import { initTheme } from './ui/theme.js';
 import { initNav, VIEWS } from './ui/nav.js';
 import { initWork } from './ui/work.js';
 import { initTelemetry } from './ui/telemetry.js';
+import { initActivity } from './ui/activity.js';
 import { initPalette } from './ui/palette.js';
 import { initSculpture } from './ui/sculpture.js';
 
@@ -73,6 +75,7 @@ $('skills').innerHTML = group('Languages and frameworks', profile.stackA) + grou
 /* -------------------------------------------------------------- Work, data */
 const work = initWork({ projects, categories });
 initTelemetry({ stats, cfHistory, cfOtherHistory, lcHistory, lcHandle: linkFor('leetcode')?.handle });
+initActivity({ copy: activity, source: activitySource });
 
 /* ----------------------------------------------------------------- Contact */
 $('mail-addr').textContent = profile.email;
@@ -115,6 +118,7 @@ const SECTIONS = [
   { id: 'profile', label: 'Profile', keywords: 'about bio skills education' },
   { id: 'work', label: 'Projects', keywords: 'work portfolio builds' },
   { id: 'telemetry', label: 'Telemetry', keywords: 'stats competitive programming rating leetcode codeforces codechef' },
+  { id: 'activity', label: 'Activity', keywords: 'active days coding streak heatmap calendar github contributions submissions codeforces leetcode codechef' },
   { id: 'contact', label: 'Contact', keywords: 'email reach hire links' },
 ];
 palette = initPalette({

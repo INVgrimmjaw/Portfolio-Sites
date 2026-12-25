@@ -7,16 +7,16 @@ shows through it untouched, a bright rim catches the light along its edges, and 
 a slow glint slides across it. The boxes inside shine the same way: buttons, the navbar's
 highlight, chips, tiles, cards and dialogs carry a sheen and edges lit from the top-left.
 Only the skill chips on Profile stay flat.
-The navbar at its top swaps the views in place: Home, Profile, Projects, Telemetry and
-Contact. There is no WebGL and no three.js: the sculpture is drawn on a 2D canvas and the
+The navbar at its top swaps the views in place: Home, Profile, Projects, Telemetry,
+Activity and Contact. There is no WebGL and no three.js: the sculpture is drawn on a 2D canvas and the
 project wall is CSS perspective.
 
 - **One screen.** The page itself never scrolls. Each navbar link shows its view inside the
   window, with a sliding highlight under the current one and a short entrance. Every view
-  has its own address (`#home`, `#profile`, `#work`, `#telemetry`, `#contact`), so
+  has its own address (`#home`, `#profile`, `#work`, `#telemetry`, `#activity`, `#contact`), so
   links can be shared and the back button steps through the views. The views are sized to
   fit desktop and laptop screens down to about 1024 × 650; on a phone, a long view
-  (profile, telemetry, contact) scrolls inside the window, and the navbar becomes a
+  (profile, telemetry, activity, contact) scrolls inside the window, and the navbar becomes a
   full-screen menu.
 - **Home.** Flat badges, the headline, the intro, two flat buttons, and a glass chip that
   cycles through the projects, each with its one-line description and language (a click
@@ -47,6 +47,15 @@ project wall is CSS perspective.
   with a halo and a pulsing ring. The chart can be read with the pointer or, once
   focused, with the arrow keys; screen readers hear each round. The Codeforces ratings refresh from the public API when
   the page loads.
+- **Activity.** Active days coding on GitHub, Codeforces (all three accounts together),
+  LeetCode and CodeChef. An all-time summary (active days on any platform, the longest
+  streak, and how the contributions and submissions split between the platforms) sits beside
+  a tile per platform. Below, the last 12 months: a neon line per platform, week by week
+  (GitHub green, Codeforces blue, LeetCode pink, CodeChef red, as in the profile README), over
+  a heatmap of every day. The pointer reads a week or a day; the arrow keys step through the
+  weeks. The numbers load live from the profile README's `data.json`, which its workflow
+  redraws every day; `content/activity.js` is the copy used until then, or if that file
+  cannot be reached (`npm run activity` refreshes it).
 - **Night and day themes.** At night the window is fully clear glass, with no tint or blur;
   the cards are lightly tinted glass and the text has a soft dark outline, so it stays
   readable over the sculpture. By day the glass is lightly frosted, just enough for dark
@@ -101,8 +110,10 @@ public/
   js/ui/palette.js    the command palette
   js/ui/telemetry.js  tiles, chart tabs and legend, LeetCode card, account cards, live refresh
   js/ui/chart.js      the SVG rating chart
+  js/ui/activity.js   the Activity view: summary, platform tiles, weekly lines and heatmap
   js/ui/              also theme, slider, motion, toast, icons and small helpers
-  js/data/            profile.js and projects.js, copied from ../content/ (git-ignored)
+  js/data/            profile.js, projects.js and activity.js, copied from ../content/
+                      (git-ignored)
   fonts/              Inter, Unbounded and JetBrains Mono, with their licences
   404.html            the not-found page
 ```

@@ -47,6 +47,7 @@
         <a href="#profile" data-view="profile">Profile</a>
         <a href="#work" data-view="work">Projects</a>
         <a href="#telemetry" data-view="telemetry">Telemetry</a>
+        <a href="#activity" data-view="activity">Activity</a>
         <a href="#contact" data-view="contact">Contact</a>
       </nav>
       <div class="app-tools">
@@ -160,6 +161,26 @@
         </div>
       </section>
 
+      <!-- Activity -->
+      <section class="view view-act" data-panel="activity" aria-labelledby="act-h" hidden>
+        <header class="v-head">
+          <p class="badges"><span class="badge">Activity</span><span class="badge mono" id="act-asof"></span><span class="live-badge mono" id="act-live" hidden>live</span></p>
+          <h2 class="v-title" id="act-h">Active days coding, on every platform.</h2>
+        </header>
+        <div class="act-top">
+          <article class="tile panel act-sum" id="act-sum"></article>
+          <div class="act-tiles" id="act-tiles"></div>
+        </div>
+        <article class="panel chart-card act-card" aria-labelledby="act-chart-h">
+          <div class="chart-top">
+            <h3 id="act-chart-h">The last 12 months<span class="mono">week by week, then day by day</span></h3>
+            <div class="legend" id="act-legend"></div>
+          </div>
+          <div class="chart act-chart" id="act-chart" aria-describedby="act-summary"></div>
+          <p class="sr-only" id="act-summary"></p>
+        </article>
+      </section>
+
       <!-- Contact -->
       <section class="view view-contact" data-panel="contact" aria-labelledby="contact-h" hidden>
         <header class="v-head">
@@ -212,6 +233,7 @@
       <a href="#profile" data-view="profile">Profile</a>
       <a href="#work" data-view="work">Projects</a>
       <a href="#telemetry" data-view="telemetry">Telemetry</a>
+      <a href="#activity" data-view="activity">Activity</a>
       <a href="#contact" data-view="contact">Contact</a>
     </nav>
     <div class="menu-tools">
@@ -229,12 +251,13 @@
     </div>
     <dl class="keys-list">
       <div><dt><kbd data-mod>Ctrl</kbd><kbd>K</kbd></dt><dd>Search and jump anywhere</dd></div>
-      <div><dt><kbd>1</kbd>–<kbd>5</kbd></dt><dd>Home, Profile, Projects, Telemetry, Contact</dd></div>
+      <div><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Home, Profile, Projects, Telemetry, Activity, Contact</dd></div>
       <div><dt><kbd>/</kbd></dt><dd>Search the projects</dd></div>
       <div><dt><kbd>T</kbd></dt><dd>Switch day or night theme</dd></div>
       <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Turn the project wall, when it has focus</dd></div>
       <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Previous or next project, in a project sheet</dd></div>
       <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Step through rounds, on the focused chart</dd></div>
+      <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Step through weeks, on the focused activity chart</dd></div>
       <div><dt><kbd>Esc</kbd></dt><dd>Close whatever is open</dd></div>
       <div><dt><kbd>?</kbd></dt><dd>This list</dd></div>
     </dl>

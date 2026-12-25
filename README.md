@@ -38,6 +38,7 @@ Node 22.12 or newer. Run these from this folder.
 | --- | --- |
 | Check the content and config, as CI does | `npm run check` |
 | Copy `content/` into every site | `npm run sync` |
+| Refresh the future site's fallback copy of the activity numbers (`content/activity.js`) from the profile README's live data | `npm run activity` |
 | Run the car site at http://127.0.0.1:5180/ | `npm run dev:car` |
 | Run the space site at http://localhost:5173/ | `npm install --prefix space-themed-portfolio`, then `npm run dev:space` |
 | Run the future site at http://127.0.0.1:5182/ | `npm run dev:future` |

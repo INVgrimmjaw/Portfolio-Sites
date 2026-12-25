@@ -9,7 +9,10 @@ firebase-debug.log
 # Copies made by `npm run sync` from content/. Edit the files in content/ instead.
 car-themed-portfolio/public/js/data/profile.js
 car-themed-portfolio/public/js/data/projects.js
+car-themed-portfolio/public/js/data/activity.js
 space-themed-portfolio/src/data/profile.js
 space-themed-portfolio/src/data/projects.js
+space-themed-portfolio/src/data/activity.js
 future-themed-portfolio/public/js/data/profile.js
 future-themed-portfolio/public/js/data/projects.js
+future-themed-portfolio/public/js/data/activity.js
