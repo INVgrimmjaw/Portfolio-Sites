@@ -57,13 +57,16 @@ function canvasVis(el, draw, reducedMotion) {
     if (running) raf = requestAnimationFrame(frame);
   };
   const ro = new ResizeObserver(() => {
-    const r = el.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = Math.max(1, r.width);
-    h = Math.max(1, r.height);
-    c.width = Math.round(w * dpr);
-    c.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Layout size, not getBoundingClientRect(): on the ring wall every card is tilted and
+    // pushed in depth, and the on-screen box would size the drawing for that one pose. The
+    // backing store is a quarter larger than the screen needs, so a card the ring brings
+    // closer (up to about 1.2x) stays sharp.
+    const scale = Math.min((window.devicePixelRatio || 1) * 1.25, 3);
+    w = Math.max(1, el.clientWidth);
+    h = Math.max(1, el.clientHeight);
+    c.width = Math.round(w * scale);
+    c.height = Math.round(h * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
     if (!running) paint(0);
   });
   ro.observe(el);
@@ -754,8 +757,8 @@ function cube(el, rm) {
     q.el.style.transform = `rotate3d(${axis.join(',')},${deg}deg) translate3d(${q.p[0] * size}px,${q.p[1] * size}px,${q.p[2] * size}px) ${q.R.toString()}`;
   };
   const ro = new ResizeObserver(() => {
-    const r = el.getBoundingClientRect();
-    size = Math.round(Math.min(r.width, r.height) * 0.15);
+    // Layout size, not the on-screen box, which the ring's 3D transforms distort.
+    size = Math.round(Math.min(el.clientWidth, el.clientHeight) * 0.15);
     el.style.setProperty('--s', `${size - 2}px`);
     cubies.forEach((q) => apply(q));
   });
