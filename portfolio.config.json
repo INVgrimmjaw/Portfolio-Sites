@@ -1,6 +1,6 @@
 {
-  "live": "car",
-  "firebaseProjectId": "your-firebase-project-id",
+  "live": "space",
+  "firebaseProjectId": "portfolio-8736c",
   "portfolios": {
     "car": {
       "title": "Sports-car garage",
